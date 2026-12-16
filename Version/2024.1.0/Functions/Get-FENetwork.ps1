@@ -2302,14 +2302,9 @@ Function Get-FENetwork
         {
             $Item = $This.Get($Index)
 
-            If (!$Item)
+            If (!$Item -or $Item.Type -ne 4)
             {
-                Throw "Not a valid compartment index"
-            }
-
-            ElseIf ($Item.Type -ne 4)
-            {
-                Throw "Not a valid IPv4 compartment"
+                Return
             }
 
             # Perform ping sweep on the correct adapter
@@ -2340,6 +2335,19 @@ Function Get-FENetwork
             {
                 $Item.Extension.Host[$X].Index = $X
             }
+        }
+        NbtScan()
+        {
+            ForEach ($Item in $This.Compartment.Output)
+            {
+                $This.NbtScan($Item.Index)
+            }
+        }
+        [Object[]] LocateDomainControllers()
+        {
+            $This.NbtScan()
+
+            Return $This.Compartment.Output.Extension.Nbt.Output | ? Type -eq Remote | ? { $_.Output.Id -match '<1(B|C)>' }
         }
         [Object[]] RefreshTemplate()
         {
