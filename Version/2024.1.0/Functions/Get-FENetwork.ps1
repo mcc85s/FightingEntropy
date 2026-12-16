@@ -1064,8 +1064,8 @@ Function Get-FENetwork
             $This.Alias     = $Interface.InterfaceAlias
             $This.Type      = Switch -Regex ($Interface.AddressFamily.ToString()) 
                               { 
-                                4 { 4 } 
-                                6 { 6 } 
+                                "IPv4" { 4 } 
+                                "IPv6" { 6 } 
                               }
             $This.Dhcp      = $Interface.Dhcp -eq "Enabled"
             $This.Open      = $Interface.ConnectionState -eq "Connected"
