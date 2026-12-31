@@ -6,7 +6,7 @@
 
  //==================================================================================================\\ 
 //  Module     : [FightingEntropy()][2024.1.0]                                                        \\
-\\  Date       : 2024-01-21 19:58:29                                                                  //
+\\  Date       : 2026-12-31 11:20:48                                                                  //
  \\==================================================================================================// 
 
     FileName   : Get-FEDCPromo.ps1
@@ -41,19 +41,23 @@ Function Get-FEDCPromo
     # // | [Xaml.Property]: Allows each Xaml control to be indexed, uniquely   |
     # // | named, filterable by type, and its control may be directly accessed |
     # // =======================================================================
-
     Class XamlProperty
     {
-        [UInt32]   $Index
-        [String]    $Name
-        [Object]    $Type
-        [Object] $Control
+        [UInt32]       $Index
+        [String] $DisplayName
+        [String]        $Name
+        [Object]        $Type
+        [Object]     $Control
         XamlProperty([UInt32]$Index,[String]$Name,[Object]$Object)
         {
             $This.Index   = $Index
             $This.Name    = $Name
             $This.Type    = $Object.GetType().Name
             $This.Control = $Object
+        }
+        SetDisplayName([String]$DisplayName)
+        {
+            $This.DisplayName = $DisplayName
         }
         [String] ToString()
         {
@@ -73,7 +77,7 @@ Function Get-FEDCPromo
         [Object]              $Types
         [Object]               $Node
         [Object]                 $IO
-        [String]          $Exception
+        [Object]          $Exception
         XamlWindow([String]$Xaml)
         {           
             If (!$Xaml)
@@ -141,20 +145,22 @@ Function Get-FEDCPromo
     # // =====================================================
     # // | [Xaml.FEDCPromo]: Xaml for the utiilty, FEDCPromo |
     # // =====================================================
-    
+
     Class FEDCPromoXaml
     {
         Static [String] $Content = @(
         '<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"',
         '        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"',
-        '        Title="[FightingEntropy]://Domain Controller Promotion"',
+        '        Title="[FightingEntropy(π)]://Domain Controller Provisioning"',
         '        Width="550"',
-        '        Height="450"',
+        '        Height="480"',
         '        Topmost="True"',
         '        ResizeMode="NoResize"',
         '        Icon="C:\ProgramData\Secure Digits Plus LLC\FightingEntropy\2024.1.0\Graphics\icon.ico"',
         '        HorizontalAlignment="Center"',
-        '        WindowStartupLocation="CenterScreen">',
+        '        WindowStartupLocation="CenterScreen"',
+        '        FontFamily="Consolas"',
+        '        Background="#5F5F50">',
         '    <Window.Resources>',
         '        <Style x:Key="DropShadow">',
         '            <Setter Property="TextBlock.Effect">',
@@ -186,23 +192,31 @@ Function Get-FEDCPromo
         '            <Setter Property="Height" Value="24"/>',
         '        </Style>',
         '        <Style TargetType="CheckBox">',
+        '            <Setter Property="VerticalAlignment" Value="Center"/>',
+        '            <Setter Property="HorizontalAlignment" Value="Center"/>',
         '            <Setter Property="VerticalContentAlignment" Value="Center"/>',
+        '            <Setter Property="HorizontalContentAlignment" Value="Center"/>',
         '            <Setter Property="Height" Value="24"/>',
         '            <Setter Property="Margin" Value="5"/>',
+        '        </Style>',
+        '        <Style x:Key="CheckBox_DG" TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">',
+        '            <Setter Property="Height" Value="Auto"/>',
+        '            <Setter Property="Margin" Value="0"/>',
         '        </Style>',
         '        <Style TargetType="ToolTip">',
         '            <Setter Property="Background" Value="#000000"/>',
         '            <Setter Property="Foreground" Value="#66D066"/>',
         '        </Style>',
         '        <Style TargetType="TabItem">',
+        '            <Setter Property="FontWeight" Value="Bold"/>',
         '            <Setter Property="Template">',
         '                <Setter.Value>',
         '                    <ControlTemplate TargetType="TabItem">',
         '                        <Border Name="Border"',
         '                                BorderThickness="2"',
         '                                BorderBrush="Black"',
-        '                                CornerRadius="2"',
-        '                                Margin="2">',
+        '                                CornerRadius="5"',
+        '                                Margin="1">',
         '                            <ContentPresenter x:Name="ContentSite"',
         '                                              VerticalAlignment="Center"',
         '                                              HorizontalAlignment="Right"',
@@ -212,16 +226,16 @@ Function Get-FEDCPromo
         '                        <ControlTemplate.Triggers>',
         '                            <Trigger Property="IsSelected" Value="True">',
         '                                <Setter TargetName="Border"',
-        '                                        Property="Background" ',
+        '                                        Property="Background"',
         '                                        Value="#4444FF"/>',
         '                                <Setter Property="Foreground"',
         '                                        Value="#FFFFFF"/>',
         '                            </Trigger>',
         '                            <Trigger Property="IsSelected" Value="False">',
         '                                <Setter TargetName="Border"',
-        '                                        Property="Background" ',
+        '                                        Property="Background"',
         '                                        Value="#DFFFBA"/>',
-        '                                <Setter Property="Foreground" ',
+        '                                <Setter Property="Foreground"',
         '                                        Value="#000000"/>',
         '                            </Trigger>',
         '                            <Trigger Property="IsEnabled" Value="False">',
@@ -240,7 +254,7 @@ Function Get-FEDCPromo
         '            <Setter Property="Margin" Value="5"/>',
         '            <Setter Property="Padding" Value="5"/>',
         '            <Setter Property="Height" Value="30"/>',
-        '            <Setter Property="FontWeight" Value="Semibold"/>',
+        '            <Setter Property="FontWeight" Value="Light"/>',
         '            <Setter Property="FontSize" Value="12"/>',
         '            <Setter Property="Foreground" Value="Black"/>',
         '            <Setter Property="Background" Value="#DFFFBA"/>',
@@ -314,23 +328,10 @@ Function Get-FEDCPromo
         '        </Style>',
         '        <Style TargetType="Label">',
         '            <Setter Property="Margin" Value="5"/>',
-        '            <Setter Property="FontWeight" Value="Bold"/>',
+        '            <Setter Property="FontWeight" Value="Light"/>',
         '            <Setter Property="Background" Value="Black"/>',
         '            <Setter Property="Foreground" Value="White"/>',
         '            <Setter Property="BorderBrush" Value="Gray"/>',
-        '            <Setter Property="BorderThickness" Value="2"/>',
-        '            <Style.Resources>',
-        '                <Style TargetType="Border">',
-        '                    <Setter Property="CornerRadius" Value="5"/>',
-        '                </Style>',
-        '            </Style.Resources>',
-        '        </Style>',
-        '        <Style x:Key="LabelGray" TargetType="Label">',
-        '            <Setter Property="Margin" Value="5"/>',
-        '            <Setter Property="FontWeight" Value="Bold"/>',
-        '            <Setter Property="Background" Value="DarkSlateGray"/>',
-        '            <Setter Property="Foreground" Value="White"/>',
-        '            <Setter Property="BorderBrush" Value="Black"/>',
         '            <Setter Property="BorderThickness" Value="2"/>',
         '            <Setter Property="HorizontalContentAlignment" Value="Center"/>',
         '            <Style.Resources>',
@@ -339,19 +340,23 @@ Function Get-FEDCPromo
         '                </Style>',
         '            </Style.Resources>',
         '        </Style>',
-        '        <Style x:Key="LabelRed" TargetType="Label">',
-        '            <Setter Property="Margin" Value="5"/>',
+        '        <Style x:Key="Label_L" TargetType="Label" BasedOn="{StaticResource {x:Type Label}}">',
+        '            <Setter Property="HorizontalContentAlignment" Value="Left"/>',
+        '        </Style>',
+        '        <Style x:Key="Label_R" TargetType="Label" BasedOn="{StaticResource {x:Type Label}}">',
+        '            <Setter Property="HorizontalContentAlignment" Value="Right"/>',
+        '        </Style>',
+        '        <Style x:Key="Label_B" TargetType="Label" BasedOn="{StaticResource {x:Type Label}}">',
         '            <Setter Property="FontWeight" Value="Bold"/>',
+        '            <Setter Property="BorderBrush" Value="Black"/>',
+        '        </Style>',
+        '        <Style x:Key="LabelGray" TargetType="Label" BasedOn="{StaticResource Label_B}">',
+        '            <Setter Property="Background" Value="DarkSlateGray"/>',
+        '            <Setter Property="Foreground" Value="White"/>',
+        '        </Style>',
+        '        <Style x:Key="LabelRed" TargetType="Label" BasedOn="{StaticResource Label_B}">',
         '            <Setter Property="Background" Value="IndianRed"/>',
         '            <Setter Property="Foreground" Value="White"/>',
-        '            <Setter Property="BorderBrush" Value="Black"/>',
-        '            <Setter Property="BorderThickness" Value="2"/>',
-        '            <Setter Property="HorizontalContentAlignment" Value="Left"/>',
-        '            <Style.Resources>',
-        '                <Style TargetType="Border">',
-        '                    <Setter Property="CornerRadius" Value="5"/>',
-        '                </Style>',
-        '            </Style.Resources>',
         '        </Style>',
         '        <Style x:Key="Line" TargetType="Border">',
         '            <Setter Property="Background" Value="Black"/>',
@@ -372,12 +377,12 @@ Function Get-FEDCPromo
         '        </Grid.RowDefinitions>',
         '        <Grid Grid.Row="0">',
         '            <Grid.ColumnDefinitions>',
-        '                <ColumnDefinition Width="100"/>',
-        '                <ColumnDefinition Width="70"/>',
+        '                <ColumnDefinition Width="80"/>',
+        '                <ColumnDefinition Width="80"/>',
         '                <ColumnDefinition Width="*"/>',
         '            </Grid.ColumnDefinitions>',
         '            <Label Grid.Column="0"',
-        '                   Content="[Command]:"',
+        '                   Content="Command"',
         '                   HorizontalContentAlignment="Center"/>',
         '            <ComboBox Grid.Column="1" Name="CommandSlot">',
         '                <ComboBoxItem Content="Forest"/>',
@@ -390,28 +395,28 @@ Function Get-FEDCPromo
         '                      Name="Command"',
         '                      HeadersVisibility="None">',
         '                <DataGrid.Columns>',
-        '                    <DataGridTextColumn Header="Description" ',
-        '                                        Width="*" ',
+        '                    <DataGridTextColumn Header="Description"',
+        '                                        Width="*"',
         '                                        Binding="{Binding Description}"/>',
         '                </DataGrid.Columns>',
         '            </DataGrid>',
         '        </Grid>',
-        '        <TabControl Grid.Row="1" Name="Main">',
-        '            <TabItem Header="Mode">',
+        '        <TabControl Grid.Row="1"',
+        '                    Name="Main">',
+        '            <TabItem Header="System"',
+        '                     Name="SystemTab">',
         '                <Grid>',
         '                    <Grid.RowDefinitions>',
         '                        <RowDefinition Height="30"/>',
-        '                        <RowDefinition Height="50"/>',
-        '                        <RowDefinition Height="10"/>',
+        '                        <RowDefinition Height="45"/>',
+        '                        <RowDefinition Height="40"/>',
+        '                        <RowDefinition Height="*"/>',
         '                        <RowDefinition Height="40"/>',
         '                        <RowDefinition Height="40"/>',
-        '                        <RowDefinition Height="10"/>',
-        '                        <RowDefinition Height="40"/>',
-        '                        <RowDefinition Height="10"/>',
         '                        <RowDefinition Height="40"/>',
         '                    </Grid.RowDefinitions>',
         '                    <DataGrid Grid.Row="0"',
-        '                              Name="OperatingSystemCaption"',
+        '                              Name="SystemCaption"',
         '                              HeadersVisibility="None">',
         '                        <DataGrid.Columns>',
         '                            <DataGridTextColumn Header="Caption"',
@@ -419,7 +424,8 @@ Function Get-FEDCPromo
         '                                                Binding="{Binding Caption}"/>',
         '                        </DataGrid.Columns>',
         '                    </DataGrid>',
-        '                    <DataGrid Grid.Row="1" Name="OperatingSystemExtension">',
+        '                    <DataGrid Grid.Row="1"',
+        '                              Name="SystemExtension">',
         '                        <DataGrid.Columns>',
         '                            <DataGridTextColumn Header="Version"',
         '                                                Width="80"',
@@ -441,117 +447,158 @@ Function Get-FEDCPromo
         '                                                Binding="{Binding Type}"/>',
         '                        </DataGrid.Columns>',
         '                    </DataGrid>',
-        '                    <Grid Grid.Row="3" Name="ForestModeBox">',
+        '                    <Grid Grid.Row="2">',
         '                        <Grid.ColumnDefinitions>',
-        '                            <ColumnDefinition Width="25"/>',
-        '                            <ColumnDefinition Width="120"/>',
-        '                            <ColumnDefinition Width="50"/>',
+        '                            <ColumnDefinition Width="80"/>',
         '                            <ColumnDefinition Width="*"/>',
         '                            <ColumnDefinition Width="25"/>',
+        '                            <ColumnDefinition Width="80"/>',
+        '                            <ColumnDefinition Width="80"/>',
         '                        </Grid.ColumnDefinitions>',
-        '                        <Label Grid.Column="1"',
-        '                               Content="Forest Mode"',
-        '                               Style="{StaticResource LabelGray}"/>',
-        '                        <ComboBox Grid.Column="2"',
-        '                                  Name="ForestMode"',
-        '                                  SelectedIndex="0">',
-        '                            <ComboBox.ItemTemplate>',
-        '                                <DataTemplate>',
-        '                                    <TextBlock Text="{Binding Index}"',
-        '                                               IsEnabled="{Binding Enabled}"/>',
-        '                                </DataTemplate>',
-        '                            </ComboBox.ItemTemplate>',
-        '                        </ComboBox>',
-        '                        <DataGrid Grid.Column="3"',
-        '                                  Name="ForestModeExtension"',
-        '                                  HeadersVisibility="None"',
-        '                                  Margin="10">',
-        '                            <DataGrid.Columns>',
-        '                                <DataGridTextColumn Header="Name"',
-        '                                                    Binding="{Binding Name}"',
-        '                                                    Width="100"/>',
-        '                                <DataGridTextColumn Header="DisplayName"',
-        '                                                    Binding="{Binding DisplayName}"',
-        '                                                    Width="*"/>',
-        '                            </DataGrid.Columns>',
-        '                        </DataGrid>',
+        '                        <Label Grid.Column="0"',
+        '                               Content="Hostname"/>',
+        '                        <TextBox Grid.Column="1"',
+        '                                 Name="SystemNameText"/>',
+        '                        <Image Grid.Column="2"',
+        '                                 Name="SystemNameIcon"/>',
+        '                        <Button Grid.Column="4"',
+        '                                Content="Assign"',
+        '                                IsEnabled="False"',
+        '                                Name="SystemNameAssign"/>',
         '                    </Grid>',
-        '                    <Grid Grid.Row="4" Name="DomainModeBox">',
+        '                    <DataGrid Grid.Row="3"',
+        '                              Name="SystemNetwork"',
+        '                              ToolTip="Usable network compartments">',
+        '                        <DataGrid.Columns>',
+        '                            <DataGridTextColumn Header="Index"',
+        '                                                Width="30"',
+        '                                                Binding="{Binding Index}"/>',
+        '                            <DataGridTextColumn Header="IfIndex"',
+        '                                                Width="40"',
+        '                                                Binding="{Binding InterfaceIndex}"/>',
+        '                            <DataGridTextColumn Header="Alias"',
+        '                                                Width="*"',
+        '                                                Binding="{Binding InterfaceAlias}"/>',
+        '                            <DataGridTextColumn Header="Network"',
+        '                                                Width="2*"',
+        '                                                Binding="{Binding Network}"/>',
+        '                            <DataGridCheckBoxColumn Header="Dhcp"',
+        '                                                    Width="40"',
+        '                                                    Binding="{Binding Dhcp}"',
+        '                                                    IsReadOnly="True"/>',
+        '                            <DataGridCheckBoxColumn Header="Up"',
+        '                                                    Width="40"',
+        '                                                    Binding="{Binding Connected}"',
+        '                                                    IsReadOnly="True"/>',
+        '                        </DataGrid.Columns>',
+        '                    </DataGrid>',
+        '                    <Grid Grid.Row="4">',
         '                        <Grid.ColumnDefinitions>',
-        '                            <ColumnDefinition Width="25"/>',
-        '                            <ColumnDefinition Width="120"/>',
-        '                            <ColumnDefinition Width="50"/>',
+        '                            <ColumnDefinition Width="80"/>',
         '                            <ColumnDefinition Width="*"/>',
         '                            <ColumnDefinition Width="25"/>',
+        '                            <ColumnDefinition Width="80"/>',
+        '                            <ColumnDefinition Width="80"/>',
         '                        </Grid.ColumnDefinitions>',
-        '                        <Label Grid.Column="1"',
-        '                               Content="Domain Mode"',
-        '                               Style="{StaticResource LabelGray}"/>',
-        '                        <ComboBox Grid.Column="2"',
-        '                                  Name="DomainMode"',
-        '                                  SelectedIndex="0">',
-        '                            <ComboBox.ItemTemplate>',
-        '                                <DataTemplate>',
-        '                                    <TextBlock Text="{Binding Index}"',
-        '                                               IsEnabled="{Binding Enabled}"/>',
-        '                                </DataTemplate>',
-        '                            </ComboBox.ItemTemplate>',
-        '                        </ComboBox>',
-        '                        <DataGrid Grid.Column="3"',
-        '                                  Name="DomainModeExtension"',
-        '                                  HeadersVisibility="None"',
-        '                                  Margin="10">',
-        '                            <DataGrid.Columns>',
-        '                                <DataGridTextColumn Header="Name"',
-        '                                                    Binding="{Binding Name}"',
-        '                                                    Width="100"/>',
-        '                                <DataGridTextColumn Header="DisplayName"',
-        '                                                    Binding="{Binding DisplayName}"',
-        '                                                    Width="*"/>',
-        '                            </DataGrid.Columns>',
-        '                        </DataGrid>',
+        '                        <Label Grid.Column="0"',
+        '                               Content="Network"/>',
+        '                        <TextBox Grid.Column="1"',
+        '                                 Name="NetworkText"/>',
+        '                        <Image Grid.Column="2"',
+        '                               Name="NetworkIcon"/>',
+        '                        <Button Grid.Column="6"',
+        '                                Name="NetworkRefresh"',
+        '                                Content="Refresh"/>',
         '                    </Grid>',
-        '                    <Grid Grid.Row="6" Name="ReplicationSourceDCBox">',
+        '                    <Grid Grid.Row="5">',
         '                        <Grid.ColumnDefinitions>',
-        '                            <ColumnDefinition Width="25"/>',
-        '                            <ColumnDefinition Width="120"/>',
-        '                            <ColumnDefinition Width="50"/>',
+        '                            <ColumnDefinition Width="80"/>',
         '                            <ColumnDefinition Width="*"/>',
         '                            <ColumnDefinition Width="25"/>',
+        '                            <ColumnDefinition Width="80"/>',
+        '                            <ColumnDefinition Width="80"/>',
         '                        </Grid.ColumnDefinitions>',
-        '                        <Label    Grid.Column="1"',
-        '                                  Content="Replication DC"',
-        '                                  Style="{StaticResource LabelGray}"/>',
-        '                        <ComboBox Grid.Column="3" Name="ReplicationSourceDC"/>',
+        '                        <Label Grid.Column="0"',
+        '                               Content="Gateway"/>',
+        '                        <TextBox Grid.Column="1"',
+        '                                 Name="NetworkGatewayText"/>',
+        '                        <Image Grid.Column="2"',
+        '                               Name="NetworkGatewayIcon"/>',
         '                    </Grid>',
-        '                    <Grid Grid.Row="8" Name="SiteNameBox">',
+        '                    <Grid Grid.Row="6">',
         '                        <Grid.ColumnDefinitions>',
-        '                            <ColumnDefinition Width="25"/>',
-        '                            <ColumnDefinition Width="120"/>',
-        '                            <ColumnDefinition Width="50"/>',
+        '                            <ColumnDefinition Width="80"/>',
         '                            <ColumnDefinition Width="*"/>',
         '                            <ColumnDefinition Width="25"/>',
+        '                            <ColumnDefinition Width="80"/>',
+        '                            <ColumnDefinition Width="80"/>',
         '                        </Grid.ColumnDefinitions>',
-        '                        <Label    Grid.Column="1"',
-        '                                  Content="Site Name"',
-        '                                  Style="{StaticResource LabelGray}"/>',
-        '                        <Image    Grid.Column="2"',
-        '                                  Name="SiteNameIcon"/>',
+        '                        <Label Grid.Column="0"',
+        '                               Content="Dns[]"/>',
+        '                        <TextBox Grid.Column="1"',
+        '                                 Name="NetworkDnsText"/>',
+        '                        <Image Grid.Column="2"',
+        '                               Name="NetworkDnsIcon"/>',
         '                        <ComboBox Grid.Column="3"',
-        '                                  Name="SiteName"/>',
+        '                                  Name="NetworkType">',
+        '                            <ComboBoxItem Content="Static"/>',
+        '                            <ComboBoxItem Content="Dhcp"/>',
+        '                            <ComboBoxItem Content="-"/>',
+        '                        </ComboBox>',
+        '                        <Button Grid.Column="4"',
+        '                                Name="NetworkAssign"',
+        '                                Content="Assign"',
+        '                                IsEnabled="False"/>',
         '                    </Grid>',
         '                </Grid>',
         '            </TabItem>',
-        '            <TabItem Header="Features">',
+        '            <TabItem Header="Features"',
+        '                     Name="FeatureTab">',
         '                <Grid>',
         '                    <Grid.RowDefinitions>',
         '                        <RowDefinition Height="40"/>',
         '                        <RowDefinition Height="*"/>',
         '                    </Grid.RowDefinitions>',
-        '                    <Label    Grid.Row="0"',
-        '                              Content="[Windows Server features to be installed]:"/>',
+        '                    <Grid Grid.Row="0">',
+        '                        <Grid.ColumnDefinitions>',
+        '                            <ColumnDefinition Width="90"/>',
+        '                            <ColumnDefinition Width="*"/>',
+        '                            <ColumnDefinition Width="40"/>',
+        '                            <ColumnDefinition Width="40"/>',
+        '                            <ColumnDefinition Width="100"/>',
+        '                        </Grid.ColumnDefinitions>',
+        '                        <ComboBox Grid.Column="0"',
+        '                                  SelectedIndex="4">',
+        '                            <ComboBoxItem Content="Main"',
+        '                                          IsEnabled="False"/>',
+        '                            <ComboBoxItem Content="WDS"',
+        '                                          IsEnabled="False"/>',
+        '                            <ComboBoxItem Content="IIS"',
+        '                                          IsEnabled="False"/>',
+        '                            <ComboBoxItem Content="Veridian"',
+        '                                          IsEnabled="False"/>',
+        '                            <ComboBoxItem Content="Custom"',
+        '                                          IsEnabled="True"/>',
+        '                        </ComboBox>',
+        '                        <TextBox Grid.Column="1"',
+        '                                 Name="FeatureName"',
+        '                                 Text="&lt;Add/remove custom features&gt; (Off)"',
+        '                                 IsEnabled="False"/>',
+        '                        <Button Grid.Column="2"',
+        '                                Content="+"',
+        '                                Name="FeatureAdd"',
+        '                                IsEnabled="False"/>',
+        '                        <Button Grid.Column="3"',
+        '                                Content="-"',
+        '                                Name="FeatureRemove"',
+        '                                IsEnabled="False"/>',
+        '                        <Button Grid.Column="5"',
+        '                                Content="Refresh"',
+        '                                Name="FeatureRefresh"/>',
+        '                    </Grid>',
         '                    <DataGrid Grid.Row="1"',
-        '                              Name="Feature">',
+        '                              Name="FeatureList"',
+        '                              ToolTip="Windows Server features to be installed">',
         '                        <DataGrid.Columns>',
         '                            <DataGridTextColumn Header="Type"',
         '                                                Width="60"',
@@ -564,14 +611,12 @@ Function Get-FEDCPromo
         '                                                CanUserSort="True"',
         '                                                IsReadOnly="True"',
         '                                                FontWeight="Bold"/>',
-        '                            <DataGridTemplateColumn Header="Install" Width="40">',
+        '                            <DataGridTemplateColumn Header="Install" Width="50">',
         '                                <DataGridTemplateColumn.CellTemplate>',
         '                                    <DataTemplate>',
         '                                        <CheckBox IsEnabled="{Binding Enable}"',
         '                                                  IsChecked="{Binding Install}"',
-        '                                                  Margin="0"',
-        '                                                  Height="18"',
-        '                                                  HorizontalAlignment="Left"/>',
+        '                                                  Style="{StaticResource CheckBox_DG}"/>',
         '                                    </DataTemplate>',
         '                                </DataGridTemplateColumn.CellTemplate>',
         '                            </DataGridTemplateColumn>',
@@ -579,7 +624,224 @@ Function Get-FEDCPromo
         '                    </DataGrid>',
         '                </Grid>',
         '            </TabItem>',
-        '            <TabItem Header="Roles/Paths">',
+        '            <TabItem Header="Mode"',
+        '                     Name="ModeTab">',
+        '                <Grid>',
+        '                    <Grid.RowDefinitions>',
+        '                        <RowDefinition Height="40"/>',
+        '                        <RowDefinition Height="40"/>',
+        '                        <RowDefinition Height="10"/>',
+        '                        <RowDefinition Height="40"/>',
+        '                        <RowDefinition Height="40"/>',
+        '                    </Grid.RowDefinitions>',
+        '                    <Grid Grid.Row="0"',
+        '                          Name="ModeForestBox">',
+        '                        <Grid.ColumnDefinitions>',
+        '                            <ColumnDefinition Width="80"/>',
+        '                            <ColumnDefinition Width="50"/>',
+        '                            <ColumnDefinition Width="*"/>',
+        '                        </Grid.ColumnDefinitions>',
+        '                        <Label Grid.Column="0"',
+        '                               Content="Forest"',
+        '                               Style="{StaticResource LabelGray}"/>',
+        '                        <ComboBox Grid.Column="1"',
+        '                                  Name="ModeForest"',
+        '                                  SelectedIndex="0">',
+        '                            <ComboBox.ItemTemplate>',
+        '                                <DataTemplate>',
+        '                                    <TextBlock Text="{Binding Index}"',
+        '                                               IsEnabled="{Binding Enabled}"/>',
+        '                                </DataTemplate>',
+        '                            </ComboBox.ItemTemplate>',
+        '                        </ComboBox>',
+        '                        <DataGrid Grid.Column="2"',
+        '                                  Name="ModeForestExtension"',
+        '                                  HeadersVisibility="None"',
+        '                                  Margin="10">',
+        '                            <DataGrid.Columns>',
+        '                                <DataGridTextColumn Header="Name"',
+        '                                                    Binding="{Binding Name}"',
+        '                                                    Width="100"/>',
+        '                                <DataGridTextColumn Header="DisplayName"',
+        '                                                    Binding="{Binding DisplayName}"',
+        '                                                    Width="*"/>',
+        '                            </DataGrid.Columns>',
+        '                        </DataGrid>',
+        '                    </Grid>',
+        '                    <Grid Grid.Row="1"',
+        '                          Name="ModeDomainBox">',
+        '                        <Grid.ColumnDefinitions>',
+        '                            <ColumnDefinition Width="80"/>',
+        '                            <ColumnDefinition Width="50"/>',
+        '                            <ColumnDefinition Width="*"/>',
+        '                        </Grid.ColumnDefinitions>',
+        '                        <Label Grid.Column="0"',
+        '                               Content="Domain"',
+        '                               Style="{StaticResource LabelGray}"/>',
+        '                        <ComboBox Grid.Column="1"',
+        '                                  Name="ModeDomain"',
+        '                                  SelectedIndex="0">',
+        '                            <ComboBox.ItemTemplate>',
+        '                                <DataTemplate>',
+        '                                    <TextBlock Text="{Binding Index}"',
+        '                                               IsEnabled="{Binding Enabled}"/>',
+        '                                </DataTemplate>',
+        '                            </ComboBox.ItemTemplate>',
+        '                        </ComboBox>',
+        '                        <DataGrid Grid.Column="2"',
+        '                                  Name="ModeDomainExtension"',
+        '                                  HeadersVisibility="None"',
+        '                                  Margin="10">',
+        '                            <DataGrid.Columns>',
+        '                                <DataGridTextColumn Header="Name"',
+        '                                                    Binding="{Binding Name}"',
+        '                                                    Width="100"/>',
+        '                                <DataGridTextColumn Header="DisplayName"',
+        '                                                    Binding="{Binding DisplayName}"',
+        '                                                    Width="*"/>',
+        '                            </DataGrid.Columns>',
+        '                        </DataGrid>',
+        '                    </Grid>',
+        '                    <Label Grid.Row="3"',
+        '                           Content="(DSRM/Domain Services Restore Mode) Key: Safeguard this key"/>',
+        '                    <Grid Grid.Row="4">',
+        '                        <Grid.ColumnDefinitions>',
+        '                            <ColumnDefinition Width="80"/>',
+        '                            <ColumnDefinition Width="*"/>',
+        '                            <ColumnDefinition Width="25"/>',
+        '                            <ColumnDefinition Width="*"/>',
+        '                            <ColumnDefinition Width="25"/>',
+        '                            <ColumnDefinition Width="80"/>',
+        '                        </Grid.ColumnDefinitions>',
+        '                        <Button Grid.Column="0"',
+        '                                Content="Clear"',
+        '                                Name="DsrmClear"/>',
+        '                        <PasswordBox Grid.Column="1"',
+        '                                     Name="DsrmPasswordText"/>',
+        '                        <Image Grid.Column="2"',
+        '                               Name="DsrmPasswordIcon"/>',
+        '                        <PasswordBox Grid.Column="3"',
+        '                                     Name="DsrmConfirmText"/>',
+        '                        <Image Grid.Column="4"',
+        '                               Name="DsrmConfirmIcon"/>',
+        '                        <Button Grid.Column="6"',
+        '                                Content="Assign"',
+        '                                Name="DsrmAssign"/>',
+        '                    </Grid>',
+        '                </Grid>',
+        '            </TabItem>',
+        '            <TabItem Header="Connection"',
+        '                     Name="ConnectionTab">',
+        '                <Grid Name="ConnectionBox" IsEnabled="False">',
+        '                    <Grid.RowDefinitions>',
+        '                        <RowDefinition Height="40"/>',
+        '                        <RowDefinition Height="40"/>',
+        '                        <RowDefinition Height="*"/>',
+        '                        <RowDefinition Height="40"/>',
+        '                        <RowDefinition Height="40"/>',
+        '                        <RowDefinition Height="40"/>',
+        '                    </Grid.RowDefinitions>',
+        '                    <Grid Grid.Row="0" Name="ModeReplicationSourceDcBox">',
+        '                        <Grid.ColumnDefinitions>',
+        '                            <ColumnDefinition Width="80"/>',
+        '                            <ColumnDefinition Width="*"/>',
+        '                        </Grid.ColumnDefinitions>',
+        '                        <Label    Grid.Column="0"',
+        '                                  Content="Source"',
+        '                                  Style="{StaticResource LabelGray}"/>',
+        '                        <ComboBox Grid.Column="1" Name="ModeReplicationSourceDc"/>',
+        '                    </Grid>',
+        '                    <Grid Grid.Row="1" Name="ModeSiteNameBox">',
+        '                        <Grid.ColumnDefinitions>',
+        '                            <ColumnDefinition Width="80"/>',
+        '                            <ColumnDefinition Width="*"/>',
+        '                        </Grid.ColumnDefinitions>',
+        '                        <Label    Grid.Column="0"',
+        '                                  Content="Site"',
+        '                                  Style="{StaticResource LabelGray}"/>',
+        '                        <ComboBox Grid.Column="1"',
+        '                                  Name="ModeSiteName"/>',
+        '                    </Grid>',
+        '                    <DataGrid Grid.Row="2"',
+        '                              Name="ConnectionList"',
+        '                              SelectionMode="Single">',
+        '                        <DataGrid.Columns>',
+        '                            <DataGridTextColumn Header="IpAddress"',
+        '                                                Width="140"',
+        '                                                Binding="{Binding IpAddress}"/>',
+        '                            <DataGridTextColumn Header="DnsName"',
+        '                                                Width="*"',
+        '                                                Binding="{Binding DnsName}"/>',
+        '                            <DataGridTextColumn Header="NetBios"',
+        '                                                Width="140"',
+        '                                                Binding="{Binding NetBios}"/>',
+        '                        </DataGrid.Columns>',
+        '                    </DataGrid>',
+        '                    <Grid Grid.Row="3">',
+        '                        <Grid.ColumnDefinitions>',
+        '                            <ColumnDefinition Width="80"/>',
+        '                            <ColumnDefinition Width="*"/>',
+        '                            <ColumnDefinition Width="80"/>',
+        '                            <ColumnDefinition Width="25"/>',
+        '                            <ColumnDefinition Width="80"/>',
+        '                        </Grid.ColumnDefinitions>',
+        '                        <Label Grid.Column="0"',
+        '                               Content="Server"/>',
+        '                        <TextBox Grid.Column="1"',
+        '                                 Name="ConnectionAddress"/>',
+        '                        <TextBox Grid.Column="2"',
+        '                                 Name="ConnectionPort"',
+        '                                 TextAlignment="Left"',
+        '                                 IsEnabled="True">389</TextBox>',
+        '                        <Button Grid.Column="4"',
+        '                                Name="ConnectionRefresh"',
+        '                                Content="Refresh"/>',
+        '                    </Grid>',
+        '                    <Grid Grid.Row="4">',
+        '                        <Grid.ColumnDefinitions>',
+        '                            <ColumnDefinition Width="80"/>',
+        '                            <ColumnDefinition Width="*"/>',
+        '                            <ColumnDefinition Width="25"/>',
+        '                            <ColumnDefinition Width="80"/>',
+        '                        </Grid.ColumnDefinitions>',
+        '                        <Label Grid.Column="0"',
+        '                               Content="Username"/>',
+        '                        <TextBox Grid.Column="1"',
+        '                                 Name="ConnectionUsernameText"/>',
+        '                        <Image Grid.Column="2"',
+        '                               Name="ConnectionUsernameIcon"/>',
+        '                        <Button Grid.Column="3"',
+        '                                Name="ConnectionConnect"',
+        '                                Content="Connect"/>',
+        '                    </Grid>',
+        '                    <Grid Grid.Row="5">',
+        '                        <Grid.ColumnDefinitions>',
+        '                            <ColumnDefinition Width="80"/>',
+        '                            <ColumnDefinition Width="160"/>',
+        '                            <ColumnDefinition Width="25"/>',
+        '                            <ColumnDefinition Width="*"/>',
+        '                            <ColumnDefinition Width="25"/>',
+        '                            <ColumnDefinition Width="80"/>',
+        '                        </Grid.ColumnDefinitions>',
+        '                        <Button Grid.Column="0"',
+        '                                Name="ConnectionClear"',
+        '                                Content="Clear"/>',
+        '                        <PasswordBox Grid.Column="1"',
+        '                                     Name="ConnectionPasswordText"/>',
+        '                        <Image Grid.Column="2"',
+        '                               Name="ConnectionPasswordIcon"/>',
+        '                        <PasswordBox Grid.Column="3"',
+        '                                     Name="ConnectionConfirmText"/>',
+        '                        <Image Grid.Column="4"',
+        '                               Name="ConnectionConfirmIcon"/>',
+        '                        <Button Grid.Column="5"',
+        '                                Content="Assign"',
+        '                                Name="ConnectionAssign"/>',
+        '                    </Grid>',
+        '                </Grid>',
+        '            </TabItem>',
+        '            <TabItem Header="Roles"',
+        '                     Name="RoleTab">',
         '                <Grid>',
         '                    <Grid.RowDefinitions>',
         '                        <RowDefinition Height="40"/>',
@@ -590,7 +852,8 @@ Function Get-FEDCPromo
         '                        <RowDefinition Height="40"/>',
         '                        <RowDefinition Height="40"/>',
         '                    </Grid.RowDefinitions>',
-        '                    <Label Grid.Row="0" Content="[Domain controller roles]:"/>',
+        '                    <Label Grid.Row="0"',
+        '                           Content="Domain controller roles"/>',
         '                    <Grid Grid.Row="1">',
         '                        <Grid.ColumnDefinitions>',
         '                            <ColumnDefinition Width="25"/>',
@@ -601,15 +864,15 @@ Function Get-FEDCPromo
         '                            <ColumnDefinition Width="25"/>',
         '                        </Grid.ColumnDefinitions>',
         '                        <CheckBox Grid.Column="1"',
-        '                                  Name="InstallDNS"/>',
-        '                        <Label    Grid.Column="2"',
-        '                                  Content="Install DNS"',
-        '                                  Style="{StaticResource LabelRed}"/>',
+        '                                  Name="RoleInstallDns"/>',
+        '                        <Label Grid.Column="2"',
+        '                               Content="Install Dns"',
+        '                               Style="{StaticResource LabelRed}"/>',
         '                        <CheckBox Grid.Column="3"',
-        '                                  Name="NoGlobalCatalog"/>',
-        '                        <Label    Grid.Column="4"',
-        '                                  Content="No Global Catalog"',
-        '                                  Style="{StaticResource LabelRed}"/>',
+        '                                  Name="RoleNoGlobalCatalog"/>',
+        '                        <Label Grid.Column="4"',
+        '                               Content="No Global Catalog"',
+        '                               Style="{StaticResource LabelRed}"/>',
         '                    </Grid>',
         '                    <Grid Grid.Row="2">',
         '                        <Grid.ColumnDefinitions>',
@@ -621,30 +884,33 @@ Function Get-FEDCPromo
         '                            <ColumnDefinition Width="25"/>',
         '                        </Grid.ColumnDefinitions>',
         '                        <CheckBox Grid.Column="1"',
-        '                                  Name="CreateDNSDelegation"/>',
-        '                        <Label    Grid.Column="2"',
-        '                                  Content="Create DNS Delegation"',
-        '                                  Style="{StaticResource LabelRed}"/>',
+        '                                  Name="RoleCreateDnsDelegation"/>',
+        '                        <Label Grid.Column="2"',
+        '                               Content="Create Dns Delegation"',
+        '                               Style="{StaticResource LabelRed}"/>',
         '                        <CheckBox Grid.Column="3"',
-        '                                  Name="CriticalReplicationOnly"/>',
-        '                        <Label    Grid.Column="4"',
-        '                                  Content="Critical Replication Only"',
-        '                                  Style="{StaticResource LabelRed}"/>',
+        '                                  Name="RoleCriticalReplicationOnly"/>',
+        '                        <Label Grid.Column="4"',
+        '                               Content="Critical Replication Only"',
+        '                               Style="{StaticResource LabelRed}"/>',
         '                    </Grid>',
         '                    <Label Grid.Row="3"',
-        '                           Content="[Active Directory partition target paths]:"/>',
+        '                           Content="Active Directory partition target paths"/>',
         '                    <Grid Grid.Row="4">',
         '                        <Grid.ColumnDefinitions>',
         '                            <ColumnDefinition Width="25"/>',
         '                            <ColumnDefinition Width="120"/>',
         '                            <ColumnDefinition Width="*"/>',
         '                            <ColumnDefinition Width="25"/>',
+        '                            <ColumnDefinition Width="25"/>',
         '                        </Grid.ColumnDefinitions>',
-        '                        <Button   Grid.Column="1"',
-        '                                  Name="DatabaseBrowse"',
-        '                                  Content="Database"/>',
-        '                        <TextBox  Grid.Column="2"',
-        '                                  Name="DatabasePath"/>',
+        '                        <Button Grid.Column="1"',
+        '                                Name="PathDatabaseBrowse"',
+        '                                Content="Database"/>',
+        '                        <TextBox Grid.Column="2"',
+        '                                 Name="PathDatabaseText"/>',
+        '                        <Image Grid.Column="3"',
+        '                               Name="PathDatabaseIcon"/>',
         '                    </Grid>',
         '                    <Grid Grid.Row="5">',
         '                        <Grid.ColumnDefinitions>',
@@ -652,12 +918,15 @@ Function Get-FEDCPromo
         '                            <ColumnDefinition Width="120"/>',
         '                            <ColumnDefinition Width="*"/>',
         '                            <ColumnDefinition Width="25"/>',
+        '                            <ColumnDefinition Width="25"/>',
         '                        </Grid.ColumnDefinitions>',
-        '                        <Button   Grid.Column="1"',
-        '                                  Name="SysvolBrowse"',
-        '                                  Content="SysVol"/>',
-        '                        <TextBox  Grid.Column="2"',
-        '                                  Name="SysvolPath"/>',
+        '                        <Button Grid.Column="1"',
+        '                                Name="PathSysvolBrowse"',
+        '                                Content="Sysvol"/>',
+        '                        <TextBox Grid.Column="2"',
+        '                                 Name="PathSysvolText"/>',
+        '                        <Image Grid.Column="3"',
+        '                               Name="PathSysvolIcon"/>',
         '                    </Grid>',
         '                    <Grid Grid.Row="6">',
         '                        <Grid.ColumnDefinitions>',
@@ -665,246 +934,129 @@ Function Get-FEDCPromo
         '                            <ColumnDefinition Width="120"/>',
         '                            <ColumnDefinition Width="*"/>',
         '                            <ColumnDefinition Width="25"/>',
+        '                            <ColumnDefinition Width="25"/>',
         '                        </Grid.ColumnDefinitions>',
-        '                        <Button  Grid.Column="1"',
-        '                                 Name="LogBrowse"',
-        '                                 Content="Log"/>',
+        '                        <Button Grid.Column="1"',
+        '                                Name="PathLogBrowse"',
+        '                                Content="Log"/>',
         '                        <TextBox Grid.Column="2"',
-        '                                 Name="LogPath"/>',
+        '                                 Name="PathLogText"/>',
+        '                        <Image Grid.Column="3"',
+        '                               Name="PathLogIcon"/>',
         '                    </Grid>',
         '                </Grid>',
         '            </TabItem>',
-        '            <TabItem Header="Names">',
+        '            <TabItem Header="Names"',
+        '                     Name="NameTab">',
         '                <Grid>',
         '                    <Grid.RowDefinitions>',
         '                        <RowDefinition Height="40"/>',
-        '                        <RowDefinition Height="20"/>',
+        '                        <RowDefinition Height="*"/>',
         '                        <RowDefinition Height="40"/>',
         '                        <RowDefinition Height="40"/>',
         '                        <RowDefinition Height="40"/>',
         '                        <RowDefinition Height="40"/>',
         '                        <RowDefinition Height="40"/>',
+        '                        <RowDefinition Height="*"/>',
         '                    </Grid.RowDefinitions>',
         '                    <Label Grid.Row="0"',
-        '                           Content="[Domain Names - Necessary fields vary by command selection]:"/>',
-        '                    <Grid Grid.Row="2" Name="ParentDomainNameBox">',
+        '                           Content="Command selection dictates which domain name fields are required"/>',
+        '                    <Grid Grid.Row="2"',
+        '                          Name="NameParentDomainBox">',
         '                        <Grid.ColumnDefinitions>',
         '                            <ColumnDefinition Width="25"/>',
         '                            <ColumnDefinition Width="120"/>',
-        '                            <ColumnDefinition Width="25"/>',
         '                            <ColumnDefinition Width="*"/>',
         '                            <ColumnDefinition Width="25"/>',
-        '                        </Grid.ColumnDefinitions>',
-        '                        <Label   Grid.Column="1"',
-        '                                 Content="Parent Domain"',
-        '                                 Style="{StaticResource LabelGray}"/>',
-        '                        <Image   Grid.Column="2"',
-        '                                 Name="ParentDomainNameIcon"/>',
-        '                        <TextBox Grid.Column="3" ',
-        '                                 Name="ParentDomainName"/>',
-        '                    </Grid>',
-        '                    <Grid   Grid.Row="3" Name="DomainNameBox">',
-        '                        <Grid.ColumnDefinitions>',
-        '                            <ColumnDefinition Width="25"/>',
-        '                            <ColumnDefinition Width="120"/>',
-        '                            <ColumnDefinition Width="25"/>',
-        '                            <ColumnDefinition Width="*"/>',
         '                            <ColumnDefinition Width="25"/>',
         '                        </Grid.ColumnDefinitions>',
-        '                        <Label   Grid.Column="1"',
-        '                                 Content="Domain"',
-        '                                 Style="{StaticResource LabelGray}"/>',
-        '                        <Image   Grid.Column="2"',
-        '                                 Name="DomainNameIcon"/>',
-        '                        <TextBox Grid.Column="3"',
-        '                                 Name="DomainName"/>',
-        '                    </Grid>',
-        '                    <Grid Grid.Row="4" Name="NewDomainNameBox">',
-        '                        <Grid.ColumnDefinitions>',
-        '                            <ColumnDefinition Width="25"/>',
-        '                            <ColumnDefinition Width="120"/>',
-        '                            <ColumnDefinition Width="25"/>',
-        '                            <ColumnDefinition Width="*"/>',
-        '                            <ColumnDefinition Width="25"/>',
-        '                        </Grid.ColumnDefinitions>',
-        '                        <Label   Grid.Column="1"',
-        '                                 Content="New Domain"',
-        '                                 Style="{StaticResource LabelGray}"/>',
-        '                        <Image   Grid.Column="2"',
-        '                                 Name="NewDomainNameIcon"/>',
-        '                        <TextBox Grid.Column="3"',
-        '                                 Name="NewDomainName"/>',
-        '                    </Grid>',
-        '                    <Grid Grid.Row="5" Name="DomainNetBiosNameBox">',
-        '                        <Grid.ColumnDefinitions>',
-        '                            <ColumnDefinition Width="25"/>',
-        '                            <ColumnDefinition Width="120"/>',
-        '                            <ColumnDefinition Width="25"/>',
-        '                            <ColumnDefinition Width="*"/>',
-        '                            <ColumnDefinition Width="25"/>',
-        '                        </Grid.ColumnDefinitions>',
-        '                        <Label   Grid.Column="1"',
-        '                                 Content="NetBIOS"',
-        '                                 Style="{StaticResource LabelGray}"/>',
-        '                        <Image   Grid.Column="2"',
-        '                                 Name="DomainNetBIOSNameIcon"/>',
-        '                        <TextBox Grid.Column="3"',
-        '                                 Name="DomainNetBIOSName"/>',
-        '                    </Grid>',
-        '                    <Grid Grid.Row="6" Name="NewDomainNetBiosNameBox">',
-        '                        <Grid.ColumnDefinitions>',
-        '                            <ColumnDefinition Width="25"/>',
-        '                            <ColumnDefinition Width="120"/>',
-        '                            <ColumnDefinition Width="25"/>',
-        '                            <ColumnDefinition Width="*"/>',
-        '                            <ColumnDefinition Width="25"/>',
-        '                        </Grid.ColumnDefinitions>',
-        '                        <Label   Grid.Column="1"',
-        '                                 Content="New NetBIOS"',
-        '                                 Style="{StaticResource LabelGray}"/>',
-        '                        <Image   Grid.Column="2"',
-        '                                 Name="NewDomainNetBIOSNameIcon"/>',
-        '                        <TextBox Grid.Column="3"',
-        '                                 Name="NewDomainNetBIOSName"/>',
-        '                    </Grid>',
-        '                </Grid>',
-        '            </TabItem>',
-        '            <TabItem Header="Credential">',
-        '                <Grid Name="CredentialBox" IsEnabled="False">',
-        '                    <Grid.RowDefinitions>',
-        '                        <RowDefinition Height="40"/>',
-        '                        <RowDefinition Height="40"/>',
-        '                        <RowDefinition Height="*"/>',
-        '                        <RowDefinition Height="40"/>',
-        '                        <RowDefinition Height="40"/>',
-        '                    </Grid.RowDefinitions>',
-        '                    <Label Grid.Row="0" Content="[Active Directory (server connection + credential) details]:"/>',
-        '                    <Grid Grid.Row="1">',
-        '                        <Grid.ColumnDefinitions>',
-        '                            <ColumnDefinition Width="100"/>',
-        '                            <ColumnDefinition Width="*"/>',
-        '                            <ColumnDefinition Width="50"/>',
-        '                            <ColumnDefinition Width="125"/>',
-        '                        </Grid.ColumnDefinitions>',
-        '                        <Label   Grid.Column="0" Content="[Server]:"/>',
-        '                        <TextBox Grid.Column="1" Name="ServerText"/>',
+        '                        <Label Grid.Column="1"',
+        '                               Content="Parent Domain"',
+        '                               Style="{StaticResource LabelGray}"/>',
         '                        <TextBox Grid.Column="2"',
-        '                                         Name="ServerPort"',
-        '                                         TextAlignment="Left"',
-        '                                         IsEnabled="True">389</TextBox>',
-        '                        <Button Grid.Column="3" Name="ServerConnect" Content="Connect"/>',
+        '                                 Name="NameParentDomainText"/>',
+        '                        <Image Grid.Column="3"',
+        '                               Name="NameParentDomainIcon"/>',
         '                    </Grid>',
-        '                    <DataGrid Grid.Row="2" Name="ServerList">',
-        '                        <DataGrid.Columns>',
-        '                            <DataGridTextColumn Header="IpAddress"',
-        '                                            Width="140"',
-        '                                            Binding="{Binding IPAddress}"/>',
-        '                            <DataGridTextColumn Header="Hostname"',
-        '                                            Width="200"',
-        '                                            Binding="{Binding HostName}"/>',
-        '                            <DataGridTextColumn Header="NetBIOS"',
-        '                                            Width="140"',
-        '                                            Binding="{Binding NetBios}"/>',
-        '                        </DataGrid.Columns>',
-        '                    </DataGrid>',
-        '                    <Grid Grid.Row="3">',
+        '                    <Grid Grid.Row="3"',
+        '                          Name="NameDomainBox">',
         '                        <Grid.ColumnDefinitions>',
-        '                            <ColumnDefinition Width="100"/>',
+        '                            <ColumnDefinition Width="25"/>',
+        '                            <ColumnDefinition Width="120"/>',
         '                            <ColumnDefinition Width="*"/>',
+        '                            <ColumnDefinition Width="25"/>',
+        '                            <ColumnDefinition Width="25"/>',
         '                        </Grid.ColumnDefinitions>',
-        '                        <Label Grid.Column="0" Content="[Credential]:"/>',
-        '                        <TextBox Grid.Column="1" Name="CredentialText"/>',
+        '                        <Label Grid.Column="1"',
+        '                               Content="Domain"',
+        '                               Style="{StaticResource LabelGray}"/>',
+        '                        <TextBox Grid.Column="2"',
+        '                                 Name="NameDomainText"/>',
+        '                        <Image Grid.Column="3"',
+        '                               Name="NameDomainIcon"/>',
         '                    </Grid>',
-        '                    <Grid Grid.Row="4">',
+        '                    <Grid Grid.Row="4"',
+        '                          Name="NameNewDomainBox">',
         '                        <Grid.ColumnDefinitions>',
-        '                            <ColumnDefinition Width="100"/>',
+        '                            <ColumnDefinition Width="25"/>',
+        '                            <ColumnDefinition Width="120"/>',
         '                            <ColumnDefinition Width="*"/>',
-        '                            <ColumnDefinition Width="100"/>',
-        '                            <ColumnDefinition Width="*"/>',
+        '                            <ColumnDefinition Width="25"/>',
+        '                            <ColumnDefinition Width="25"/>',
         '                        </Grid.ColumnDefinitions>',
-        '                        <Label       Grid.Column="0" Content="[Password]:"/>',
-        '                        <PasswordBox Grid.Column="1" Name="CredentialPassword"/>',
-        '                        <Label       Grid.Column="2" Content="[Confirm]:"/>',
-        '                        <PasswordBox Grid.Column="3" Name="CredentialConfirm"/>',
+        '                        <Label Grid.Column="1"',
+        '                               Content="New Domain"',
+        '                               Style="{StaticResource LabelGray}"/>',
+        '                        <TextBox Grid.Column="2"',
+        '                                 Name="NameNewDomainText"/>',
+        '                        <Image Grid.Column="3"',
+        '                               Name="NameNewDomainIcon"/>',
+        '                    </Grid>',
+        '                    <Grid Grid.Row="5"',
+        '                          Name="NameDomainNetBiosBox">',
+        '                        <Grid.ColumnDefinitions>',
+        '                            <ColumnDefinition Width="25"/>',
+        '                            <ColumnDefinition Width="120"/>',
+        '                            <ColumnDefinition Width="*"/>',
+        '                            <ColumnDefinition Width="25"/>',
+        '                            <ColumnDefinition Width="25"/>',
+        '                        </Grid.ColumnDefinitions>',
+        '                        <Label Grid.Column="1"',
+        '                               Content="NetBios"',
+        '                               Style="{StaticResource LabelGray}"/>',
+        '                        <TextBox Grid.Column="2"',
+        '                                 Name="NameDomainNetBiosText"/>',
+        '                        <Image Grid.Column="3"',
+        '                               Name="NameDomainNetBiosIcon"/>',
+        '                    </Grid>',
+        '                    <Grid Grid.Row="6"',
+        '                          Name="NameNewDomainNetBiosBox">',
+        '                        <Grid.ColumnDefinitions>',
+        '                            <ColumnDefinition Width="25"/>',
+        '                            <ColumnDefinition Width="120"/>',
+        '                            <ColumnDefinition Width="*"/>',
+        '                            <ColumnDefinition Width="25"/>',
+        '                            <ColumnDefinition Width="25"/>',
+        '                        </Grid.ColumnDefinitions>',
+        '                        <Label Grid.Column="1"',
+        '                               Content="New NetBios"',
+        '                               Style="{StaticResource LabelGray}"/>',
+        '                        <TextBox Grid.Column="2"',
+        '                                 Name="NameNewDomainNetBiosText"/>',
+        '                        <Image Grid.Column="3"',
+        '                               Name="NameNewDomainNetBiosIcon"/>',
         '                    </Grid>',
         '                </Grid>',
         '            </TabItem>',
-        '            <TabItem Header="Connection/Dsrm Key">',
-        '                <Grid Grid.Row="0">',
-        '                    <Grid.RowDefinitions>',
-        '                        <RowDefinition Height="*"/>',
-        '                        <RowDefinition Height="120"/>',
-        '                    </Grid.RowDefinitions>',
-        '                    <Grid Grid.Row="0" Name="ConnectionBox" IsEnabled="False">',
-        '                        <Grid.RowDefinitions>',
-        '                            <RowDefinition Height="40"/>',
-        '                            <RowDefinition Height="50"/>',
-        '                            <RowDefinition Height="*"/>',
-        '                        </Grid.RowDefinitions>',
-        '                        <Label Grid.Row="0" Content="[Connection Details]:"/>',
-        '                        <DataGrid Grid.Row="1" Name="Connection">',
-        '                            <DataGrid.Columns>',
-        '                                <DataGridTextColumn Header="IpAddress" Binding="{Binding IpAddress}" Width="120"/>',
-        '                                <DataGridTextColumn Header="DnsName"   Binding="{Binding DnsName}"   Width="200"/>',
-        '                                <DataGridTextColumn Header="Domain"    Binding="{Binding Domain}"    Width="*"/>',
-        '                            </DataGrid.Columns>',
-        '                        </DataGrid>',
-        '                        <DataGrid Grid.Row="2" Name="ConnectionExtension">',
-        '                            <DataGrid.Columns>',
-        '                                <DataGridTextColumn Header="Name"  Binding="{Binding Name}"  Width="100"/>',
-        '                                <DataGridTextColumn Header="Value" Binding="{Binding Value}" Width="*"/>',
-        '                            </DataGrid.Columns>',
-        '                        </DataGrid>',
-        '                    </Grid>',
-        '                    <Grid Grid.Row="1">',
-        '                        <Grid.RowDefinitions>',
-        '                            <RowDefinition Height="40"/>',
-        '                            <RowDefinition Height="40"/>',
-        '                            <RowDefinition Height="40"/>',
-        '                        </Grid.RowDefinitions>',
-        '                        <Label Grid.Row="0" Content="[Domain Services Restore Mode Key]:"/>',
-        '                        <Grid Grid.Row="1">',
-        '                            <Grid.ColumnDefinitions>',
-        '                                <ColumnDefinition Width="25"/>',
-        '                                <ColumnDefinition Width="100"/>',
-        '                                <ColumnDefinition Width="25"/>',
-        '                                <ColumnDefinition Width="*"/>',
-        '                                <ColumnDefinition Width="25"/>',
-        '                            </Grid.ColumnDefinitions>',
-        '                            <Label Grid.Column="1"',
-        '                               Content="Password"',
-        '                               Style="{StaticResource LabelGray}"/>',
-        '                            <Image Grid.Column="2"',
-        '                               Name="SafeModeAdministratorPasswordIcon"/>',
-        '                            <PasswordBox Grid.Column="3"',
-        '                                     Name="SafeModeAdministratorPassword"/>',
-        '                        </Grid>',
-        '                        <Grid Grid.Row="2">',
-        '                            <Grid.ColumnDefinitions>',
-        '                                <ColumnDefinition Width="25"/>',
-        '                                <ColumnDefinition Width="100"/>',
-        '                                <ColumnDefinition Width="25"/>',
-        '                                <ColumnDefinition Width="*"/>',
-        '                                <ColumnDefinition Width="25"/>',
-        '                            </Grid.ColumnDefinitions>',
-        '                            <Label Grid.Column="1"',
-        '                               Content="Confirm"',
-        '                               Style="{StaticResource LabelGray}"/>',
-        '                            <Image Grid.Column="2"',
-        '                               Name="ConfirmIcon"/>',
-        '                            <PasswordBox Grid.Column="3"',
-        '                                     Name="Confirm"/>',
-        '                        </Grid>',
-        '                    </Grid>',
-        '                </Grid>',
-        '            </TabItem>',
-        '            <TabItem Header="Summary">',
+        '            <TabItem Header="Summary"',
+        '                     Name="SummaryTab">',
         '                <Grid>',
         '                    <Grid.RowDefinitions>',
         '                        <RowDefinition Height="40"/>',
         '                        <RowDefinition Height="*"/>',
         '                    </Grid.RowDefinitions>',
-        '                    <Label Grid.Row="0" Content="[Issues preventing promotion]:"/>',
+        '                    <Label Grid.Row="0"',
+        '                           Content="Issues preventing promotion"/>',
         '                    <DataGrid Grid.Row="1" Name="Summary">',
         '                        <DataGrid.Columns>',
         '                            <DataGridTextColumn Header="Name"',
@@ -942,43 +1094,532 @@ Function Get-FEDCPromo
         '</Window>' -join "`n")
     }
 
+    Enum FEDCPromoPhase
+    {
+        Initial
+        Feature
+        Promote
+        Verify
+    }
+
     # // ===============================================================
     # // | [InputObject.Controller]: Meant to instantiate an InputPath |
     # // ===============================================================
 
     Class InputObjectController
     {
-        [UInt32]       $Slot
-        [Object]    $Profile
-        [Object] $Credential
-        [Object]       $Dsrm
-        InputObjectController([String]$Path)
+        [Enum]                                                   $Phase
+        [Nullable[UInt32]]                                     $Command
+        [String]                                              $Hostname
+        [System.Collections.Generic.Dictionary[String, Bool]] $Features
+        [Nullable[UInt32]]                                  $ForestMode
+        [Nullable[UInt32]]                                  $DomainMode
+        [Nullable[UInt32]]                                  $DomainType
+        [Object]                                                  $Dsrm
+        [String]                                                $Source
+        [String]                                                  $Site
+        [Object]                                            $Credential
+        [System.Collections.Generic.Dictionary[String, Bool]]    $Roles
+        [System.Collections.Generic.Dictionary[String, String]]  $Paths
+        [System.Collections.Generic.Dictionary[String, String]]  $Names
+        InputObjectController()
         {
-            $This.Slot       = $Null
-            $This.Profile    = $Null
-            $This.Credential = $Null
+            $This.Features   = [System.Collections.Generic.Dictionary[String, Bool]]::New()
+            $This.Roles      = [System.Collections.Generic.Dictionary[String, Bool]]::New()
+            $This.Paths      = [System.Collections.Generic.Dictionary[String, String]]::New()
+            $This.Names      = [System.Collections.Generic.Dictionary[String, String]]::New()
+
+            $This.Clear()
+        }
+        Clear()
+        {
+            # Phase
+            $This.Phase      = [FEDCPromoPhase]::Initial
+
+            # Command / System
+            $This.Command    = $Null
+            $This.Hostname   = $Null
+
+            # Features
+            $This.Features.Clear()
+
+            # Mode
+            $This.ForestMode = $Null
+            $This.DomainMode = $Null
+            $This.DomainType = $Null
             $This.Dsrm       = $Null
 
-            ForEach ($Item in Get-ChildItem $Path)
+            # Connection
+            $This.Source     = $Null
+            $This.Site       = $Null
+            $This.Credential = $Null
+
+            # Roles, Paths, Names
+            $This.Roles.Clear()
+            $This.Paths.Clear()
+            $This.Names.Clear()
+        }
+        Save([Object]$Controller)
+        {
+            $This.Clear()
+
+            # Phase
+            $This.Phase    = $Controller.Phase
+
+            # Command / System
+            $This.Command  = $Controller.Profile.Command.Slot
+            $This.Hostname = $Controller.System.Snapshot.ComputerName
+            
+            # Features
+            ForEach ($Item in $Controller.Feature.Output)
             {
-                Switch -Regex ($Item.Name)
+                $This.Features[$Item.Name] = [bool]$Item.Install
+            }
+
+            # Mode
+            Switch ($This.Command)
+            {
+                0
                 {
-                    Slot       { $This.Slot       = Get-Content   $Item.Fullname }
-                    Profile    { $This.Profile    = Get-Content   $Item.Fullname | ConvertFrom-Json }
-                    Credential { $This.Credential = Import-CliXml $Item.Fullname }
-                    Dsrm       { $This.Dsrm       = Import-CliXml $Item.Fullname }
+                    # Forest
+                    $This.ForestMode = $Controller.Profile.Command.ForestMode.Selected
+                    $This.DomainMode = $Controller.Profile.Command.DomainMode.Selected
+                }
+                {$_ -in 1,2}
+                {
+                    # Tree / Child
+                    $This.DomainMode = $Controller.Profile.Command.DomainMode.Selected
+                    $This.DomainType = $Controller.Profile.Command.DomainType.Selected
                 }
             }
 
-            If ($This.Profile.ForestMode -match "WinThreshold")
+            $This.Dsrm       = $Controller.Dsrm.Object
+
+            # Connection
+            If ($This.Command -eq 3)
             {
-                $This.Profile.ForestMode = 6
+                $xSource = $Controller.Profile.Get("ReplicationSourceDc")
+
+                If ($xSource.State -eq 1)
+                {
+                    $This.Source = $xSource.Control.SelectedItem | % { @("<Any>";$_)[!!$_] }
+                }
             }
 
-            If ($This.Profile.DomainMode -match "WinThreshold")
+            If ($This.Command -in 1, 2, 3)
             {
-                $This.Profile.DomainMode = 6
+                $xSite = $Controller.Profile.Get("SiteName")
+
+                If ($xSite.State -eq 1)
+                {
+                    $This.Site = $xSite.Control.SelectedItem
+                }
             }
+
+            $This.Credential = $Controller.Credential.Object
+
+            ForEach ($Item in $Controller.Profile.Item | ? State)
+            {
+                Switch ($Item.Slot)
+                {
+                    Role { $This.Roles[$Item.DisplayName] =   [Bool]$Item.Value }
+                    Path { $This.Paths[$Item.DisplayName] = [String]$Item.Value }
+                    Name { $This.Names[$Item.DisplayName] = [String]$Item.Value }
+                }
+            }
+        }
+        Load([Object]$Controller, [String]$Path)
+        {
+            $This.Clear()
+
+            $This.Import($Path)
+
+            # Phase
+            $Controller.Phase = $This.Phase
+
+            # Command / System
+            $Controller.SetProfile($This.Command)
+
+            $Controller.Xaml.IO.SystemNameText.Text = $This.Hostname
+
+            # Features
+            ForEach ($Item in $Controller.Feature.Output)
+            {
+                If ($This.Features.ContainsKey($Item.Name))
+                {
+                    $Item.Install = $This.Features[$Item.Name]
+                }
+            }
+
+            # Mode
+            If ($Null -ne $This.ForestMode)
+            {
+                $Controller.SetForestMode($This.ForestMode)
+            }
+
+            If ($Null -ne $This.DomainMode)
+            {
+                $Controller.SetDomainMode($This.DomainMode)
+            }
+
+            If ($Null -ne $This.DomainType)
+            {
+                $Controller.SetDomainType($This.DomainType)
+            }
+
+            If ($Null -ne $This.Dsrm)
+            {
+                $Controller.Dsrm.Assign($This.Dsrm.Username, $This.Dsrm.Password)
+            }
+
+            # Connection
+            ForEach ($Name in "ReplicationSourceDc", "SiteName")
+            {
+                $Value = Switch ($Name)
+                {
+                    ReplicationSourceDc { $This.Source }
+                    SiteName            { $This.Site   }
+                }
+
+                If ($Null -ne $Value)
+                {
+                    $Control = $Controller.Profile.Get($Name).Control
+                    
+                    If (!$Control.Items.Contains($Value))
+                    {
+                        $Control.Items.Add($Value) | Out-Null
+                    }
+
+                    $Control.SelectedItem = $Value
+                }
+            }
+
+            If ($Null -ne $This.Credential)
+            {
+                $Controller.Credential.Assign($This.Credential.UserName, $This.Credential.Password)
+            }
+
+            # Roles, Paths, Names
+            ForEach ($Item in $Controller.Profile.Item | ? State)
+            {
+                Switch ($Item.Slot)
+                {
+                    Role
+                    {
+                        If ($This.Roles.ContainsKey($Item.DisplayName))
+                        {
+                            $Item.SetValue($This.Roles[$Item.DisplayName])
+                        }
+                    }
+                    Path
+                    {
+                        If ($This.Paths.ContainsKey($Item.DisplayName))
+                        {
+                            $Item.SetValue($This.Paths[$Item.DisplayName])
+                        }
+                    }
+                    Name
+                    {
+                        If ($This.Names.ContainsKey($Item.DisplayName))
+                        {
+                            $Item.SetValue($This.Names[$Item.DisplayName])
+                        }
+                    }
+                }
+            }
+        }
+        Export([String]$Path)
+        {
+            $Stream = [System.IO.MemoryStream]::New()
+
+            Try
+            {
+                $Writer = [System.IO.BinaryWriter]::New($Stream)
+
+                Try
+                {
+                    # Expiration
+                    $Writer.Write([DateTime]::UtcNow.AddHours(24).Ticks)
+
+                    $Writer.Write([UInt32]$This.Phase)
+
+                    # Command / System
+                    $This.WriteUInt32($Writer, $This.Command)
+                    $This.WriteString($Writer, $This.Hostname)
+
+                    # Features
+                    $This.WriteDictionary($Writer, $This.Features)
+
+                    # Mode
+                    $This.WriteUInt32($Writer, $This.ForestMode)
+                    $This.WriteUInt32($Writer, $This.DomainMode)
+                    $This.WriteUInt32($Writer, $This.DomainType)
+                    $This.WriteCredential($Writer, $This.Dsrm)
+
+                    # Connection
+                    $This.WriteString($Writer, $This.Source)
+                    $This.WriteString($Writer, $This.Site)
+                    $This.WriteCredential($Writer, $This.Credential)
+
+                    # Roles / Paths / Names
+                    $This.WriteDictionary($Writer, $This.Roles)
+                    $This.WriteDictionary($Writer, $This.Paths)
+                    $This.WriteDictionary($Writer, $This.Names)
+
+                    $Writer.Flush()
+
+                    $Encrypted = $This.Protect($Stream.ToArray())
+
+                    [System.IO.File]::WriteAllBytes($Path, $Encrypted)
+                }
+                Finally
+                {
+                    $Writer.Dispose()
+                }
+            }
+            Finally
+            {
+                $Stream.Dispose()
+            }
+        }
+        Import([String]$Path)
+        {
+            $Encrypted = [System.IO.File]::ReadAllBytes($Path)
+            $Bytes     = $This.Unprotect($Encrypted)
+            $Stream    = [System.IO.MemoryStream]::New($Bytes, $False)
+
+            Try
+            {
+                $Reader = [System.IO.BinaryReader]::New($Stream)
+
+                Try
+                {
+                    # Validate expiration
+                    $Expires = [DateTime]::New($Reader.ReadInt64(), [DateTimeKind]::Utc)
+
+                    If ([DateTime]::UtcNow -ge $Expires)
+                    {
+                        Throw "FEDCPromo configuration has expired"
+                    }
+
+                    $This.Phase    = [FEDCPromoPhase]$Reader.ReadUInt32()
+
+                    # Command / System
+                    $This.Command  = $This.ReadUInt32($Reader)
+                    $This.Hostname = $This.ReadString($Reader)
+
+                    # Features
+                    $xFeatures = $This.ReadDictionary($Reader)
+
+                    ForEach ($Key in $xFeatures.Keys)
+                    {
+                        $This.Features[$Key] = [Bool]$xFeatures[$Key]
+                    }
+
+                    # Mode
+                    $This.ForestMode = $This.ReadUInt32($Reader)
+                    $This.DomainMode = $This.ReadUInt32($Reader)
+                    $This.DomainType = $This.ReadUInt32($Reader)
+                    $This.Dsrm       = $This.ReadCredential($Reader)
+
+                    # Connection
+                    $This.Source     = $This.ReadString($Reader)
+                    $This.Site       = $This.ReadString($Reader)
+                    $This.Credential = $This.ReadCredential($Reader)
+
+                    # Roles
+                    $xRoles = $This.ReadDictionary($Reader)
+
+                    ForEach ($Key in $xRoles.Keys)
+                    {
+                        $This.Roles[$Key] = [Bool]$xRoles[$Key]
+                    }
+
+                    # Paths
+                    $xPaths = $This.ReadDictionary($Reader)
+
+                    ForEach ($Key in $xPaths.Keys)
+                    {
+                        $This.Paths[$Key] = [String]$xPaths[$Key]
+                    }
+
+                    # Names
+                    $xNames = $This.ReadDictionary($Reader)
+
+                    ForEach ($Key in $xNames.Keys)
+                    {
+                        $This.Names[$Key] = [String]$xNames[$Key]
+                    }
+
+                    If ($Stream.Position -ne $Stream.Length)
+                    {
+                        Throw "Unexpected data in FEDCPromo configuration."
+                    }
+                }
+                Finally
+                {
+                    $Reader.Dispose()
+                }
+            }
+            Finally
+            {
+                $Stream.Dispose()
+                [Array]::Clear($Bytes, 0, $Bytes.Length)
+            }
+        }
+        [Object] Scope()
+        {
+            return [System.Security.Cryptography.DataProtectionScope]::LocalMachine
+        }
+        [Byte[]] Protect([Byte[]]$Bytes)
+        {
+            return [System.Security.Cryptography.ProtectedData]::Protect($Bytes, $Null, $This.Scope())
+        }
+        [Byte[]] Unprotect([Byte[]]$Bytes)
+        {
+            return [System.Security.Cryptography.ProtectedData]::Unprotect($Bytes, $Null, $This.Scope())
+        }
+        [String] ReadString([System.IO.BinaryReader]$Reader)
+        {
+            If ($Reader.ReadBoolean())
+            {
+                Return $Reader.ReadString()
+            }
+
+            Return $Null
+        }
+
+        [Nullable[UInt32]] ReadUInt32([System.IO.BinaryReader]$Reader)
+        {
+            If ($Reader.ReadBoolean())
+            {
+                Return $Reader.ReadUInt32()
+            }
+
+            Return $Null
+        }
+        [Object] ReadDictionary([System.IO.BinaryReader]$Reader)
+        {
+            $Result = @{}
+            $Count  = $Reader.ReadInt32()
+
+            If ($Count -lt 0 -or $Count -gt 100000)
+            {
+                Throw "Invalid dictionary entry count."
+            }
+
+            For ($I = 0; $I -lt $Count; $I++)
+            {
+                $Key  = $Reader.ReadString()
+                $Type = $Reader.ReadByte()
+
+                Switch ($Type)
+                {
+                    1 { $Result[$Key] = $Reader.ReadBoolean() }
+                    2 { $Result[$Key] = $This.ReadString($Reader) }
+                    Default { Throw "Invalid dictionary value type." }
+                }
+            }
+
+            Return $Result
+        }
+        [Object] ReadCredential([System.IO.BinaryReader]$Reader)
+        {
+            If (!$Reader.ReadBoolean())
+            {
+                Return $Null
+            }
+
+            $UserName = $This.ReadString($Reader)
+            $Password = $This.ReadString($Reader)
+            $Domain   = $This.ReadString($Reader)
+
+            Return [System.Net.NetworkCredential]::New($UserName, $Password, $Domain)
+        }
+        WriteString([System.IO.BinaryWriter]$Writer, [String]$Value)
+        {
+            $Writer.Write($Null -ne $Value)
+
+            If ($Null -ne $Value)
+            {
+                $Writer.Write($Value)
+            }
+        }
+        WriteUInt32([System.IO.BinaryWriter]$Writer, [Nullable[UInt32]]$Value)
+        {
+            $Writer.Write($Null -ne $Value)
+
+            If ($Null -ne $Value)
+            {
+                $Writer.Write([UInt32]$Value)
+            }
+        }
+        WriteDictionary([System.IO.BinaryWriter]$Writer, [Object]$Dictionary)
+        {
+            $Writer.Write([Int32]$Dictionary.Count)
+
+            ForEach ($Entry in $Dictionary.GetEnumerator())
+            {
+                $Writer.Write([String]$Entry.Key)
+
+                If ($Entry.Value -is [Bool])
+                {
+                    $Writer.Write([Byte]1)
+                    $Writer.Write([Bool]$Entry.Value)
+                }
+                Else
+                {
+                    $Writer.Write([Byte]2)
+                    $This.WriteString($Writer, [String]$Entry.Value)
+                }
+            }
+        }
+        WriteCredential([System.IO.BinaryWriter]$Writer, [Object]$Credential)
+        {
+            $Writer.Write($Null -ne $Credential)
+
+            If ($Null -ne $Credential)
+            {
+                $This.WriteString($Writer, $Credential.UserName)
+                $This.WriteString($Writer, $Credential.Password)
+                $This.WriteString($Writer, $Credential.Domain)
+            }
+        }
+    }
+
+    Class CredentialObject
+    {
+        [String]                         $Type
+        [String]                     $Username
+        [SecureString]               $Password
+        [System.Net.NetworkCredential] $Object
+        CredentialObject([string]$Type)
+        {
+            $This.Type = $Type
+        }
+        Assign([PSCredential]$Credential)
+        {
+            $This.Assign($Credential.Username, $Credential.Password)
+        }
+        Assign([String]$Username, [String]$PassString)
+        {
+            $This.Assign($Username, [System.Net.NetworkCredential]::New("", $PassString).SecurePassword)
+        }
+        Assign([String]$Username, [SecureString]$Password)
+        {
+            $This.Object   = [System.Net.NetworkCredential]::New($Username, $Password)
+            $This.Username = $This.Object.Username
+            $This.Password = $This.Object.SecurePassword
+        }
+        Clear()
+        {
+            $This.Object   = $Null
+            $This.Username = $Null
+            $This.Password = $Null
+        }
+        [Object] ToPsCredential()
+        {
+            return [PSCredential]::New($This.Username, $This.Password)
         }
     }
 
@@ -991,20 +1632,31 @@ Function Get-FEDCPromo
         [UInt32]   $Index
         [String]    $Type
         [String]    $Name
-        [Object]   $State
-        [UInt32]  $Enable
-        [UInt32] $Install
+        [Bool]     $State
+        [Bool]    $Enable
+        [Bool]   $Install
+        [Bool]   $Restart
         FeatureItem([UInt32]$Index,[String]$Type,[String]$Name)
         {
             $This.Index   = $Index
             $This.Type    = $Type
             $This.Name    = $Name
         }
+        FeatureItem([UInt32]$Index,[FeatureItem]$Item)
+        {
+            $This.Index   = $Index
+            $This.Type    = $Item.Type
+            $This.Name    = $Item.Name
+            $This.State   = $Item.State
+            $This.Enable  = $Item.Enable
+            $This.Install = $Item.Install
+            $This.Restart = $Item.Restart
+        }
         Set([Object]$Feature)
         {
-            $This.State   = [UInt32]$Feature.Installed
-            $This.Enable  = $This.State -ne 1
-            $This.Install = $This.State -ne 1
+            $This.State   = $Feature.Installed
+            $This.Enable  = $This.State -ne $True
+            $This.Install = $This.State -ne $True
         }
         Toggle()
         {
@@ -1027,32 +1679,44 @@ Function Get-FEDCPromo
         FeatureController()
         {
             $This.Name       = "Feature"
-            $This.Clear()
-            $This.Stage()
+            $This.Refresh()
         }
         FeatureController([Object]$Feature)
         {
             $This.Name       = "Feature"
             $This.Clear()
-
         }
         Clear()
         {
             $This.Output     = @( )
-            $This.Output     = $This.GetTemplate()
         }
-        Stage()
+        Refresh()
         {
+            $This.Clear()
+            $This.Output     = $This.GetTemplate()
+
             ForEach ($Feature in Get-WindowsFeature | ? Name -in $This.Output.Name)
             {
                 $Item       = $This.Output | ? Name -eq $Feature.Name
                 $Item.Set($Feature)
             }
         }
+        [Object[]] Exfiltrate()
+        {
+            $List = [System.Collections.Generic.List[FeatureItem]]::New()
+
+            ForEach ($Item in $This.Output | ? Name -ne Dns | ? Enable | ? Install)
+            {
+                $List.Add($This.FeatureItem([UInt32]$List.Count, $Item))
+            }
+
+            return $List.ToArray()
+        }
         [Object] GetTemplate()
         {
             $Out = @( )
-            ForEach ($Type in "Main","WDS","IIS","Veridian")
+
+            ForEach ($Type in "Main", "WDS", "IIS", "Veridian")
             {
                 $Slot        = Switch ($Type)
                 {
@@ -1075,13 +1739,13 @@ Function Get-FEDCPromo
             $Out = "AD-Domain-Services DHCP DNS GPMC ! !-AD-AdminCenter !-AD-PowerShell "+
             "!-AD-Tools !-ADDS !-ADDS-Tools !-DHCP !-DNS-Server !-Role-Tools" 
             
-            Return $Out -Replace "!","RSAT" -Split " "
+            Return $Out -Replace "!", "RSAT" -Split " "
         }
         [String[]] WDS()
         {
             $Out = "! !-AdminPack !-Deployment !-Transport"
             
-            Return $Out -Replace "!","WDS" -Split " "
+            Return $Out -Replace "!", "WDS" -Split " "
         }
         [String[]] IIS()
         {
@@ -1095,17 +1759,21 @@ Function Get-FEDCPromo
             "Auth !WebServer !Windows-Auth !ISAPI-Ext !ISAPI-Filter !Server WindowsPower"+
             "ShellWebAccess"
             
-            Return $Out -Replace "!","Web-" -Split " "
+            Return $Out -Replace "!", "Web-" -Split " "
         }
         [String[]] Veridian()
         {
             $Out = "! RSAT-!-Tools !-Tools !-PowerShell"
     
-            Return $Out -Replace "!","Hyper-V" -Split " "
+            Return $Out -Replace "!", "Hyper-V" -Split " "
         }
-        [Object] FeatureItem([UInt32]$Index,[String]$Type,[String]$Name)
+        [Object] FeatureItem([UInt32]$Index, [String]$Type, [String]$Name)
         {
-            Return [FeatureItem]::New($Index,$Type,$Name)
+            Return [FeatureItem]::New($Index, $Type, $Name)
+        }
+        [Object] FeatureItem([UInt32]$Index, [FeatureItem]$Item)
+        {
+            Return [FeatureItem]::New($Index, $Item)
         }
         [String] ToString()
         {
@@ -1128,6 +1796,7 @@ Function Get-FEDCPromo
         Win2016
         Win2019
         Win2022
+        Win2025
     }
 
     # // =================================================================
@@ -1188,6 +1857,7 @@ Function Get-FEDCPromo
                 6 { "Windows Server 2016"    }
                 7 { "Windows Server 2019"    }
                 8 { "Windows Server 2022"    }
+                9 { "Windows Server 2025"    }
             }
 
             $This.Output     += $Item
@@ -1222,7 +1892,7 @@ Function Get-FEDCPromo
     {
         ForestMode
         DomainMode
-        ReplicationSourceDC
+        ReplicationSourceDc
         SiteName
         InstallDns
         CreateDnsDelegation
@@ -1233,9 +1903,9 @@ Function Get-FEDCPromo
         LogPath
         ParentDomainName
         DomainName
-        DomainNetBIOSName
+        DomainNetBiosName
         NewDomainName
-        NewDomainNetBIOSName
+        NewDomainNetBiosName
         SafeModeAdministratorPassword
         Confirm
     }
@@ -1249,21 +1919,24 @@ Function Get-FEDCPromo
         [UInt32]          $Index
         [String]           $Slot
         [UInt32]          $State
+        [String]    $DisplayName
         [String]           $Name
         Hidden [Object] $Control
         [String]           $Type
         [String]       $Property
         [Object]          $Value
+        [Bool]           $Retain
         [UInt32]          $Check = 0
         [String]         $Reason = "[!] Unset"
-        ProfileItem([UInt32]$Index,[String]$Slot,[String]$Name,[Object]$Control)
+        ProfileItem([UInt32]$Index,[String]$Slot,[String]$DisplayName,[String]$Name,[Object]$Control)
         {
-            $This.Index    = $Index
-            $This.Slot     = $Slot
-            $This.Name     = $Name
-            $This.Control  = $Control
-            $This.Type     = $Control.GetType().Name
-            $This.Property = Switch ($This.Type)
+            $This.Index       = $Index
+            $This.Slot        = $Slot
+            $This.DisplayName = $DisplayName
+            $This.Name        = $Name
+            $This.Control     = $Control
+            $This.Type        = $Control.GetType().Name
+            $This.Property    = Switch ($This.Type)
             {
                 ComboBox    { "SelectedIndex" }
                 TextBox     {          "Text" }
@@ -1273,6 +1946,10 @@ Function Get-FEDCPromo
             
             $This.Value    = $This.GetValue()
         }
+        SetRetain([bool]$Value)
+        {
+            $This.Retain = $Value
+        }
         [Object] GetValue()
         {
             Return $This.Control.$($This.Property)
@@ -1280,6 +1957,14 @@ Function Get-FEDCPromo
         SetValue([Object]$Value)
         {
             $This.Value                     = $Value
+
+            if ($This.Type -eq "Name")
+            {
+                Write-Host "Control null: $($Null -eq $This.Control)"
+                Write-Host "Property: $($This.Property)"
+                Write-Host "Value: $Value"
+            }
+
             $This.Control.$($This.Property) = $Value
         }
     }
@@ -1292,7 +1977,7 @@ Function Get-FEDCPromo
     {
         ForestModeBox
         DomainModeBox
-        ReplicationSourceDCBox
+        ReplicationSourceDcBox
         SiteNameBox
         ParentDomainNameBox
         DomainNameBox
@@ -1310,22 +1995,24 @@ Function Get-FEDCPromo
         [UInt32]          $Index
         [String]           $Slot
         [UInt32]          $State
+        [String]    $DisplayName
         [String]           $Name
         [String]           $Root
         Hidden [Object] $Control
         [String]           $Type
         [String]       $Property
         [Object]          $Value
-        ProfileBoxItem([UInt32]$Index,[String]$Slot,[String]$Name,[Object]$Control)
+        ProfileBoxItem([UInt32]$Index,[String]$Slot,[String]$DisplayName,[String]$Name,[Object]$Control)
         {
-            $This.Index    = $Index
-            $This.Slot     = $Slot
-            $This.Name     = $Name
-            $This.Root     = $Name -Replace "Box", ""
-            $This.Control  = $Control
-            $This.Type     = $Control.GetType().Name
-            $This.Property = "Visibility"
-            $This.Value    = $This.GetValue()
+            $This.Index       = $Index
+            $This.Slot        = $Slot
+            $This.DisplayName = $DisplayName
+            $This.Name        = $Name
+            $This.Root        = $Name -Replace "Box", ""
+            $This.Control     = $Control
+            $This.Type        = $Control.GetType().Name
+            $This.Property    = "Visibility"
+            $This.Value       = $This.GetValue()
         }
         [Object] GetValue()
         {
@@ -1335,124 +2022,6 @@ Function Get-FEDCPromo
         {
             $This.Value                     = $Value
             $This.Control.$($This.Property) = $Value
-        }
-    }
-
-    # // =================================================================
-    # // | [Profile.Controller]: Provides control over all profile items |
-    # // =================================================================
-
-    Class ProfileController
-    {
-        [Int32]        $Index
-        [String]        $Type
-        [String]        $Name
-        [String] $Description
-        [Object]        $Item
-        [Object]         $Box
-        Hidden [Object]  $Max
-        ProfileController([Object]$Xaml)
-        {
-            $This.Refresh($Xaml)
-            
-            $This.Max    = @{ 
-
-                Name     = ($This.Item.Name     | Sort-Object Length)[-1]
-                Type     = ($This.Item.Type     | Sort-Object Length)[-1]
-                Property = ($This.Item.Property | Sort-Object Length)[-1]
-            }
-        }
-        Clear()
-        {
-            $This.Item   = @( )
-            $This.Box    = @( )
-        }
-        Refresh([Object]$Xaml)
-        {
-            $This.Clear()
-
-            # Add Item
-            ForEach ($Name in [System.Enum]::GetNames([ProfileType]))
-            {
-                $Slot = Switch -Regex ($Name)
-                {
-                    "(ForestMode|DomainMode|ReplicationSourceDC|SiteName)"
-                    {
-                        "Mode"
-                    }
-                    "(InstallDns|CreateDnsDelegation|CriticalReplicationOnly|NoGlobalCatalog)"
-                    {
-                        "Role"
-                    }
-                    "(DatabasePath|SysvolPath|LogPath)"
-                    {
-                        "Path"
-                    }
-                    "(ParentDomainName|DomainName|DomainNetBiosName|NewDomainName|NewDomainNetBiosName)"
-                    {
-                        "Name"
-                    }
-                    "(SafeModeAdministratorPassword|Confirm)"
-                    {
-                        "Pass"
-                    }
-                }
-
-                $This.Add($Slot,$Name,$Xaml.Get($Name))
-            }
-
-            # Add Box
-            ForEach ($Name in [System.Enum]::GetNames([ProfileBoxType]))
-            {
-                $Slot = Switch -Regex ($Name)
-                {
-                    "(ForestModeBox|DomainModeBox|ReplicationSourceDCBox|SiteNameBox)"
-                    {
-                        "Mode"
-                    }
-                    "(ParentDomainNameBox|DomainNameBox|DomainNetBiosNameBox|NewDomainNameBox|NewDomainNetBiosNameBox)"
-                    {
-                        "Name"
-                    }
-                }
-
-                $This.AddBox($Slot,$Name,$Xaml.Get($Name))
-            }
-        }
-        [Object] Output()
-        {
-            $Out = [PSCustomObject]::New()
-
-            ForEach ($Item in $This.Item | ? State -eq 1)
-            {
-                $Out | Add-Member -MemberType NoteProperty -Name $Item.Name -Value $Item.Value
-            }
-
-            Return $Out
-        }
-        [String] SystemRoot()
-        {
-            Return [Environment]::GetEnvironmentVariable("SystemRoot")
-        }
-        [Object] ProfileItem([UInt32]$Index,[String]$Slot,[String]$Name,[Object]$Control)
-        {
-            Return [ProfileItem]::New($Index,$Slot,$Name,$Control)
-        }
-        [Object] ProfileBoxItem([UInt32]$Index,[String]$Slot,[String]$Name,[Object]$Control)
-        {
-            Return [ProfileBoxItem]::New($Index,$Slot,$Name,$Control)
-        }
-        Add([String]$Slot,[String]$Name,[Object]$Control)
-        {
-            $This.Item += $This.ProfileItem($This.Item.Count,$Slot,$Name,$Control)
-        }
-        AddBox([String]$Slot,[String]$Name,[Object]$Control)
-        {
-            $This.Box  += $This.ProfileBoxItem($This.Box.Count,$Slot,$Name,$Control)
-        }
-        [String] ToString()
-        {
-            Return "<FEDCPromo.ProfileController>"
         }
     }
 
@@ -1525,7 +2094,7 @@ Function Get-FEDCPromo
             Return "<FEDCPromo.DomainTypeList>"
         }
     }
-    
+
     # // ===========================================================================
     # // | [Command.Type.Item]: Extends the CommandType enum with name/description |
     # // ===========================================================================
@@ -1606,49 +2175,349 @@ Function Get-FEDCPromo
         }
     }
     
-    # // =====================================================================================
-    # // | [Connection.Item]: Returned info from a successful connection to Active Directory |
-    # // =====================================================================================
+    # // =============================================================
+    # // | [Connection.Item]: Active Directory connection management |
+    # // =============================================================
 
     Class ConnectionItem
     {
-        [String]        $IPAddress
-        [String]          $DNSName
-        [String]           $Domain
-        [String]          $NetBIOS
-        [PSCredential] $Credential
-        Hidden [String]      $Site
-        [String[]]       $Sitename
-        [String[]]  $ReplicationDC
-        ConnectionItem([Object]$Login)
+        [UInt32]             $Index
+        [String]             $Label
+        [String]         $IpAddress
+        [String]           $DnsName
+        [String]            $Domain
+        [String]           $NetBios
+        [PSCredential]  $Credential
+        [Bool]            $Selected
+        [Bool]           $Connected
+        [Object]         $Directory
+        [Object]          $Searcher
+        [String]              $Site
+        [String[]]        $Sitename
+        [String[]]   $ReplicationDc
+        ConnectionItem()
         {
-            $This.IPAddress            = $Login.IPAddress
-            $This.DNSName              = $Login.DNSName
-            $This.Domain               = $Login.Domain
-            $This.NetBIOS              = $Login.NetBIOS
-            $This.Credential           = $Login.Credential
-            $This.Site                 = $Login.GetSitename()
-            $Login.Directory           = $Login.Directory.Replace("CN=Partitions,","")
-            $Login.Searcher.SearchRoot = $Login.Directory
-            $Login.Result              = $Login.Searcher.FindAll()
-            $This.Sitename             = @( )
-            $This.Sitename            += $This.Site
-            ForEach ($Item in $Login.Result | ? Path -Match "NTDS Site Settings")
+            $This.Connected            = $False
+        }
+        ConnectionItem([UInt32]$Index,[String]$Label,[Object]$Dc)
+        {
+            $This.AssignTarget($Index, $Label, $Dc)
+        }
+        AssignTarget([UInt32]$Index,[String]$Label,[Object]$Target)
+        {
+            $This.Index     = $Index
+            $This.Label     = $Label
+            $This.IpAddress = $Target.IpAddress
+            $This.DnsName   = $Target.DnsName
+            $This.NetBios   = $Target.NetBios
+            $This.AssignDomain($Target.DnsName)
+        }
+        AssignTarget([UInt32]$Index,[String]$Label,[string]$IpAddress,[String]$DnsName,[String]$Domain)
+        {
+            $This.Index     = $Index
+            $This.Label     = $Label
+            $This.IpAddress = $IpAddress
+            $This.DnsName   = $DnsName
+            $This.AssignDomain($Domain)
+        }
+        AssignCredential([PSCredential]$Credential)
+        {
+            $This.Credential = $Credential
+        }
+        AssignDomain([string]$Domain)
+        {
+            If ($Domain -match '^[^.]+\.(.+)$')
             {
-                $Item.Path.Split(",")[1].Replace("CN=","") | ? { $_ -ne $This.Site } | % { $This.Sitename += $_ }
+                $This.Domain = $Matches[1]
             }
         }
-        ConnectionItem([Switch]$Flags)
+        AddReplicationDcs([Object[]]$Dcs)
         {
-            
-        }
-        AddReplicationDCs([Object[]]$DCs)
-        {
-            $This.ReplicationDC        = $DCs.Hostname | Select-Object -Unique
+            $This.ReplicationDC = @($Dcs.Node | % { try { [System.Net.Dns]::GetHostEntry($_).HostName } catch { } }) | Select-Object -Unique
         }
         [String] ToString()
         {
             Return "<FEDCPromo.Connection>"
+        }
+    }
+
+    Class ConnectionManager
+    {
+        [Object[]]             $Dc
+        [UInt32]         $Selected
+        [UInt32]             $Port
+        ConnectionManager()
+        {
+            $This.Port = 389
+        }
+        SetPort([UInt32]$Port)
+        {
+            $This.Port = $Port
+        }
+        [Object] Current()
+        {
+            If (!$This.Dc -or $This.Dc.Count -eq 0)
+            {
+                Return $Null
+            }
+
+            Return $This.Dc[$This.Selected]
+        }
+        Select([UInt32]$Index)
+        {
+            $Range = 0..($This.Dc.Count-1)
+
+            If ($Index -notin $Range)
+            {
+                Throw "Invalid index, or no items to reference"
+            }
+
+            ForEach ($X in $Range)
+            {
+                $This.Dc[$X].Selected = $X -eq $Index
+            }
+
+            $This.Selected = $Index
+        }
+        Assign([Object[]]$Dc)
+        {
+            $This.Dc = @( )
+
+            ForEach ($Item in $Dc)
+            {
+                $This.Dc += [ConnectionItem]::New($This.Dc.Count, "Domain Controller", $Item)
+            }
+        }
+        [String] PullDomain([String]$Hostname)
+        {
+            Return $Hostname.Replace($Hostname.Split(".")[0],'').TrimStart(".")
+        }
+        [Object] DirectoryEntry([String]$Directory,[PSCredential]$Credential)
+        {
+            Return [System.DirectoryServices.DirectoryEntry]::New($Directory,
+                                                                  $Credential.Username,
+                                                                  $Credential.GetNetworkCredential().Password)
+        }
+        [Object] DirectorySearcher()
+        {
+            Return [System.DirectoryServices.DirectorySearcher]::New()
+        }
+        [Object] Resolve([String]$Target)
+        {
+            Return [System.Net.Dns]::Resolve($Target)
+        }
+        [String] GetDomain([String]$Hostname)
+        {
+            $Node         = $This.Resolve($Hostname)
+            $HostID       = $Null
+            $DomainID     = $Null
+            $Temp         = $Null
+            If ($Node)
+            {
+                $Temp     = $Node.Hostname.Split(".")[0]
+                $HostID   = $This.Resolve($Temp)
+                If ($HostID)
+                {
+                    $DomainID = $Hostname.Replace($Temp,"").TrimStart(".")
+                }
+                If (!$HostID)
+                {
+                    $DomainID = $HostID.Hostname
+                }
+            }
+            Return $DomainID
+        }
+        Connect()
+        {
+            $Item = $This.Current()
+
+            If (!$Item)
+            {
+                Throw "No domain controller selected"
+            }
+
+            If (!$Item.IpAddress -and !$Item.DnsName)
+            {
+                Throw "Selected domain controller has no connection address"
+            }
+
+            If (!$Item.Credential)
+            {
+                Throw "No credentials assigned to selected domain controller"
+            }
+
+            $Item.Connected = $False
+
+            If ($Item.Searcher)
+            {
+                $Item.Searcher.Dispose()
+                $Item.Searcher = $Null
+            }
+
+            If ($Item.Directory)
+            {
+                $Item.Directory.Dispose()
+                $Item.Directory = $Null
+            }
+
+            $Item.Site          = $Null
+            $Item.Sitename      = @()
+            $Item.ReplicationDc = @()
+
+            Try
+            {
+                $Address = @($Item.IpAddress;$Item.DnsName)[!!$Item.DnsName]
+
+                If ($Item.Domain)
+                {
+                    $Path           = "LDAP://$($Address):$($This.Port)/CN=Partitions,CN=Configuration,DC=$($Item.Domain.Split('.') -join ',DC=')"
+
+                    $Item.Directory = $This.DirectoryEntry($Path, $Item.Credential)
+
+                    $Item.Directory.RefreshCache(@("distinguishedName"))
+
+                    $Context        = [String]$Item.Directory.Properties["distinguishedName"].Value
+                }
+                Else
+                {
+                    $Path           = "LDAP://$($Address):$($This.Port)/RootDSE"
+                    $Item.Directory = $This.DirectoryEntry($Path, $Item.Credential)
+
+                    $Item.Directory.RefreshCache(@("defaultNamingContext","configurationNamingContext","dnsHostName"))
+
+                    $Context        = [String]$Item.Directory.Properties["defaultNamingContext"].Value
+
+                    If (!$Item.DnsName)
+                    {
+                        $Item.DnsName = [String]$Item.Directory.Properties["dnsHostName"].Value
+                    }
+                }
+
+                If (!$Context)
+                {
+                    Throw "Domain naming context not returned"
+                }
+
+                $Array       = $Context -Split "," | ? { $_ -match "^DC=" } | % { $_ -replace "^DC=", "" }
+                $Item.Domain = $Array -join "."
+
+                $This.SearchDirectory()
+
+                $Item.Connected = $True
+            }
+            Catch
+            {
+                If ($Item.Searcher)
+                {
+                    $Item.Searcher.Dispose()
+                    $Item.Searcher = $Null
+                }
+
+                If ($Item.Directory)
+                {
+                    $Item.Directory.Dispose()
+                    $Item.Directory = $Null
+                }
+
+                $Item.Connected = $False
+
+                Throw
+            }
+        }
+        [Object] SearchFilter([Object]$Item, [Object]$Root, [String]$Filter, [String[]]$Properties)
+        {
+            If (!$Item.Searcher)
+            {
+                $Item.Searcher = [System.DirectoryServices.DirectorySearcher]::New($Root)
+                $Item.Searcher.PageSize = 1000
+            }
+
+            $Item.Searcher.Filter = $Filter
+            $Item.Searcher.PropertiesToLoad.Clear()
+
+            ForEach ($Property in $Properties)
+            {
+                [void]$Item.Searcher.PropertiesToLoad.Add($Property)
+            }
+
+            Return $Item.Searcher.FindAll()
+        }
+        SearchDirectory()
+        {
+            $Directory = $This.Current()
+
+            If (!$Directory.Directory)
+            {
+                Throw "No active directory connection"
+            }
+
+            $Path = $Directory.Directory.Path.Replace("CN=Partitions,", "")
+            $Root = $This.DirectoryEntry($Path, $Directory.Credential)
+
+            # Discover Sites
+            $Results = $This.SearchFilter($Directory, $Root, "(objectClass=site)",@("name"))
+            Try
+            {
+                $Directory.Sitename = @()
+
+                ForEach ($Result in $Results)
+                {
+                    If ($Result.Properties["name"].Count)
+                    {
+                        $Directory.SiteName += [String]$Result.Properties["name"][0]
+                    }
+                }
+            }
+            Finally
+            {
+                $Results.Dispose()
+            }
+
+            # Discover domain controllers
+            $Results = $This.SearchFilter($Directory, $Root, "(objectClass=server)",@("dNSHostName","distinguishedName"))
+            Try
+            {
+                $Out = @()
+                $Directory.Site = $Null
+
+                ForEach ($Result in $Results)
+                {
+                    If ($Result.Properties["dnshostname"].Count)
+                    {
+                        $Hostname = [String]$Result.Properties["dnshostname"][0]
+
+                        $Out += $Hostname
+
+                        If ($Hostname -eq $Directory.DnsName)
+                        {
+                            $Dn = [String]$Result.Properties["distinguishedname"][0]
+
+                            If ($Dn -match 'CN=Servers,CN=([^,]+),CN=Sites,')
+                            {
+                                $Directory.Site = $Matches[1]
+                            }
+                        }
+                    }
+                }
+
+                $Directory.ReplicationDc = @($Out | Select-Object -Unique | Sort-Object)
+            }
+            Finally
+            {
+                $Results.Dispose()
+            }
+        }
+        [Object] Search([String]$Field)
+        {
+            Return @( ForEach ( $Item in $This.Result ) { $Item.Properties | ? $Field.ToLower() } )
+        }
+        [String] GetSiteName()
+        {
+            Return @( $This.Search("fsmoroleowner").fsmoroleowner.Split(",")[3].Split("=")[1] )
+        }
+        [String] GetNetBiosName()
+        {
+            Return @( $This.Search("netbiosname").netbiosname )
         }
     }
 
@@ -1712,6 +2581,82 @@ Function Get-FEDCPromo
         Add([String]$Type,[String]$Value)
         {
             $This.Output += $This.ValidationItem($This.Output.Count,$Type,$Value)
+        }
+        [Bool] Hostname([string]$Name)
+        {
+            Return $Name -match '^(?=.{1,15}$)[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$' -and $Name -match '[A-Za-z]'
+        }
+        [Bool] IPv4([String]$Address)
+        {
+            $Value = [System.Net.IPAddress]$Null
+
+            [Void][System.Net.IPAddress]::TryParse($Address, [Ref]$Value)
+
+            Return $Value -and $Value.AddressFamily -eq [System.Net.Sockets.AddressFamily]::InterNetwork -and $Address -match '^(\d{1,3}\.){3}\d{1,3}$'
+        }
+        [Bool] Network([String]$Network)
+        {
+            If ($Network -notmatch '^(.+)/(\d{1,2})$')
+            {
+                Return $False
+            }
+
+            $Address = $Matches[1]
+            $Prefix  = [UInt32]$Matches[2]
+
+            Return $This.IPv4($Address) -and $Prefix -in 1..32
+        }
+        [Bool] Dns([String]$Dns)
+        {
+            If ([String]::IsNullOrWhiteSpace($Dns))
+            {
+                Return $False
+            }
+
+            ForEach ($Address in $Dns.Split(","))
+            {
+                If (!$This.IPv4($Address.Trim()))
+                {
+                    Return $False
+                }
+            }
+
+            Return $True
+        }
+        [Bool] DirectoryPath([String]$Path)
+        {
+            If ([String]::IsNullOrWhiteSpace($Path))
+            {
+                Return $False
+            }
+
+            Try
+            {
+                $Full = [System.IO.Path]::GetFullPath($Path)
+
+                If ($Full -ne $Path)
+                {
+                    Return $False
+                }
+
+                If ($Full -notmatch '^[A-Za-z]:\\')
+                {
+                    Return $False
+                }
+
+                $Root = [System.IO.Path]::GetPathRoot($Full)
+
+                If (![System.IO.Directory]::Exists($Root))
+                {
+                    Return $False
+                }
+
+                Return $True
+            }
+            Catch
+            {
+                Return $False
+            }
         }
         [String[]] Item([String]$Name)
         {
@@ -1779,6 +2724,10 @@ Function Get-FEDCPromo
                 Output  { $This.Output  = @{ } }
             }
         }
+        Assign([Object[]]$Feature)
+        {
+            $This.Feature = @($Feature)
+        }
         [SecureString] Password([String]$String)
         {
             Return $String | ConvertTo-SecureString -AsPlainText -Force
@@ -1821,6 +2770,12 @@ Function Get-FEDCPromo
 
             Return $Item
         }
+        SetCommand([UInt32]$Index)
+        {
+            $This.Slot                = $Index
+            $This.Command.Selected    = $Index
+            $This.DomainType.Selected = $Index
+        }
         [Object] Get([String]$Name)
         {
             $Item = Switch ($Name)
@@ -1841,274 +2796,367 @@ Function Get-FEDCPromo
         {
             $This.DomainMode.Selected = $Index
         }
+        SetDomainType([UInt32]$Index)
+        {
+            $This.DomainType.Selected = $Index
+        }
+        [Object] Current()
+        {
+            return $This.Command.Current()
+        }
+        [Object] CurrentDomainType()
+        {
+            return $This.DomainType.Current()
+        }
+        [Object] CurrentForestMode()
+        {
+            return $This.ForestMode.Current()
+        }
+        [Object] CurrentDomainMode()
+        {
+            return $This.DomainMode.Current()
+        }
         [String] ToString()
         {
             Return "<FEDCPromo.CommandController>"
         }
     }
+    
+    # // =================================================================
+    # // | [Profile.Controller]: Provides control over all profile items |
+    # // =================================================================
 
-    # // ====================================================================
-    # // | [FEDCPromo.Controller]: Orchestrates all components of FEDCPromo |
-    # // ====================================================================
-
-    Class FEDCPromoController
+    Class ProfileController
     {
-        [Object]    $Console
-        [UInt32]       $Mode
-        [UInt32]    $Staging
-        [UInt32]       $Test
-        [Object]       $Xaml
-        [Object]    $Control
-        [Object]    $Profile
-        [Object]     $Module
-        [Object]     $System
-        [Object]    $Network
-        [Object]    $Feature
-        [String]    $Caption
-        [UInt32]     $Server
-        [Object] $Validation
-        [Object]  $Execution
-        [Object] $Connection
-        [Object] $Credential
-        FEDCPromoController([UInt32]$Mode)
+        [Int32]        $Index
+        [Object]        $Xaml
+        [Bool]       $Staging
+        [Object]     $Command
+        [String]        $Type
+        [String]        $Name
+        [String] $Description
+        [Object]        $Item
+        [Object]         $Box
+        [Object]        $Icon
+        [Object]         $Max
+        [Object]  $Validation
+        [Object]  $Connection
+        [Object]     $Summary
+        ProfileController([Object]$Xaml)
         {
-            $This.Mode     = $Mode
-            If ($This.Mode -ge 2)
-            {
-                $This.Test = 1
-            }
+            $This.Command    = [CommandController]::New()
+            $This.Validation = [ValidationController]::New()
+            $This.AssignXaml($Xaml)
 
-            $This.Main()
-            $This.StageXaml()
+            $This.Refresh()
         }
-        FEDCPromoController([Switch]$Flags)
+        AssignIcon([Object]$Module)
         {
-            # This is meant for testing and using the embedded (methods/classes)
-            If (Get-ScheduledTask -TaskName FEDCPromo -EA 0)
-            {
-                Unregister-ScheduledTask -TaskName FEDCPromo -Confirm:$False
-                Remove-Item "$Env:Public\Desktop\FEDCPromo.lnk"
-            }
-
-            Get-Process -Name ServerManager -EA 0 | Stop-Process -EA 0
+            $This.Icon = @($Module._Control("failure.png").Fullname, $Module._Control("success.png").Fullname)
         }
-        [Void] StartConsole()
+        AssignXaml([Object]$Xaml)
         {
-            # Instantiates and initializes the console
-            $This.Console = New-FEConsole
-            $This.Console.Initialize()
-            $This.Status()
+            $This.Xaml = $Xaml
         }
-        [Void] Status()
+        AssignCommand([UInt32]$Index)
         {
-            # If enabled, shows the last item added to the console
-            If ($This.Mode -gt 0)
-            {
-                [Console]::WriteLine($This.Console.Last())
-            }
-        }
-        [Void] Update([Int32]$State,[String]$Status)
-        {
-            # Updates the console
-            $This.Console.Update($State,$Status)
-            $This.Status()
-        }
-        [Void] Error([String]$Status)
-        {
-            $This.Console.Update(-1,$Status)
-            Throw $This.Console.Last().Status
-        }
-        [String] Label([String]$Status)
-        {
-            Return "[~] [FightingEntropy($([Char]960))] $Status"
-        }
-        Main()
-        {
-            # =============================== #
-            # Console | Mode | Staging | Test #
-            # =============================== #
-
-            # Initialize console
-            $This.StartConsole()
-
-            $This.Update(0,"[~] Staging : Main")
-
-            # ======================== #
-            # Xaml | Control | Profile #
-            # ======================== #
-
-            # Load Xaml interface
-            $This.Xaml     = $This.New("Xaml")
-
-            # Load Command controller
-            $This.Control  = $This.New("Control")
-
-            # Load Profile controller
-            $This.Profile  = $This.New("Profile")
+            $This.Command.SetCommand($Index)
             
-            # =================================== #
-            # Module | System | Network | Feature #
-            # =================================== #
+            $xCommand                 = $This.Command.Current()
 
-            # Primary components
-            $This.Module   = $This.New("Module")
-            $This.System   = $This.New("System")
-            $This.Network  = $This.New("Network")
+            $This.Index               = $xCommand.Index
+            $This.Type                = $xCommand.Type
+            $This.Name                = $xCommand.Name
+            $This.Description         = $xCommand.Description
 
-            # Poll (network connectivity/DHCP)
-            $Check         = $This.System.Network.Output | ? Status
-            Switch ($Check.Count)
+            $This.Xaml.Get("CommandSlot").SelectedIndex = $This.Index
+
+            $This.Reset($This.Xaml.Get("Command"), $This.Current("Command"))
+        }
+        AssignConnection([Object]$Connection)
+        {
+            $This.Connection = $Connection
+        }
+        Reset([Object]$xSender, [Object]$Object)
+        {
+            $xSender.Items.Clear()
+
+            ForEach ($Item in $Object)
             {
-                0
+                $xSender.Items.Add($Item)
+            }
+        }
+        Clear()
+        {
+            $This.Item   = @( )
+            $This.Box    = @( )
+        }
+        [void] Add([String]$Slot, [String]$DisplayName, [String]$Name, [Object]$Control)
+        {
+            $This.Item += $This.ProfileItem($This.Item.Count, $Slot, $DisplayName, $Name, $Control)
+        }
+        [void] AddBox([String]$Slot, [String]$DisplayName, [String]$Name, [Object]$Control)
+        {
+            $This.Box  += $This.ProfileBoxItem($This.Box.Count, $Slot, $DisplayName, $Name, $Control)
+        }
+        [Object] Get([String]$Name)
+        {
+            Return $This.Item | ? { $_.Name -eq $Name -or $_.DisplayName -eq $Name }
+        }
+        [String[]] ProfileType([String]$Name)
+        {
+            Return [System.Enum]::GetNames($Name)
+        }
+        SetProfile([UInt32]$Index)
+        {
+            $This.ToggleStaging()
+
+            Try
+            {
+                $This.AssignCommand($Index)
+
+                ForEach ($Item in $This.Item)
                 {
-                    $This.Error("[!] No network detected")
-                }
-                1
-                {
-                    If ($Check[0].DhcpServer -notmatch "(\d+\.){3}\d+")
+                    $Item.State = Switch ($Item.DisplayName)
                     {
-                        $This.Update(0,"[!] Static IP Address not set")
+                        ForestMode                    { @(1,0,0,0)[$Index] }
+                        DomainMode                    { @(1,1,1,0)[$Index] }
+                        ReplicationSourceDc           { @(0,0,0,1)[$Index] }
+                        SiteName                      { @(0,1,1,1)[$Index] }
+                        InstallDns                    { @(1,1,1,1)[$Index] }
+                        CreateDnsDelegation           { @(1,1,1,1)[$Index] }
+                        CriticalReplicationOnly       { @(0,0,0,1)[$Index] }
+                        NoGlobalCatalog               { @(0,1,1,1)[$Index] }
+                        DatabasePath                  { @(1,1,1,1)[$Index] }
+                        SysvolPath                    { @(1,1,1,1)[$Index] }
+                        LogPath                       { @(1,1,1,1)[$Index] }
+                        ParentDomainName              { @(0,1,1,0)[$Index] }
+                        DomainName                    { @(1,0,0,1)[$Index] }
+                        DomainNetBiosName             { @(1,0,0,0)[$Index] }
+                        NewDomainName                 { @(0,1,1,0)[$Index] }
+                        NewDomainNetBiosName          { @(0,1,1,0)[$Index] }
+                        SafeModeAdministratorPassword { @(1,1,1,1)[$Index] }
+                        Confirm                       { @(1,1,1,1)[$Index] }
+                    }
+
+                    $Item.Control.IsEnabled = [Bool]$Item.State
+
+                    If (!$Item.Retain)
+                    {
+                        $Value = Switch ($Item.Slot)
+                        {
+                            Mode
+                            {
+                                Switch ($Item.DisplayName)
+                                {
+                                    ForestMode { $This.Command.ForestMode.Selected }
+                                    DomainMode { $This.Command.DomainMode.Selected }
+                                    Default    { 0 }
+                                }
+                            }
+                            Role
+                            {
+                                Switch ($Item.DisplayName)
+                                {
+                                    InstallDns              { @(1,1,1,1)[$Index] }
+                                    CreateDnsDelegation     { @(0,0,1,0)[$Index] }
+                                    CriticalReplicationOnly { @(0,0,0,0)[$Index] }
+                                    NoGlobalCatalog         { @(0,0,0,0)[$Index] }
+                                }
+                            }
+                            Path
+                            {
+                                Switch ($Item.DisplayName)
+                                {
+                                    DatabasePath { "{0}\NTDS"   -f $This.SystemRoot() }
+                                    SysvolPath   { "{0}\SYSVOL" -f $This.SystemRoot() }
+                                    LogPath      { "{0}\NTDS"   -f $This.SystemRoot() }
+                                }
+                            }
+                            Name
+                            {
+                                Switch ($Item.DisplayName)
+                                {
+                                    ParentDomainName     { "<Enter Domain Name> or <Credential>" }
+                                    DomainName           { "<Enter Domain Name> or <Credential>" }
+                                    DomainNetBiosName    { "<Enter NetBIOS Name> or <Credential>" }
+                                    NewDomainName        { "<Enter New Domain Name>" }
+                                    NewDomainNetBiosName { "<Enter New NetBIOS Name>" }
+                                }
+                            }
+                            Pass
+                            {
+                                $Null
+                            }
+                        }
+
+                        $Item.SetValue($Value)
+
+                        $Item.Check = 0
+                        $Item.Reason = "[!] Unset"
+
+                        If ($Item.Slot -eq "Path")
+                        {
+                            $Item.Check = 1
+                            $Item.Reason = "[+] Passed"
+                        }
+                    }
+
+                    $xBox = $This.Box | ? DisplayName -eq "$($Item.DisplayName)Box"
+
+                    If ($xBox)
+                    {
+                        $xBox.State = $Item.State
+                        $xBox.SetValue(@("Collapsed","Visible")[$Item.State])
                     }
                 }
-                Default
+
+                $This.Xaml.Get("ConnectionBox").IsEnabled = $Index -gt 0
+            }
+            Finally
+            {
+                $This.ToggleStaging()
+            }
+        }
+        [Object] Current([string]$Name)
+        {
+            $xItem = Switch ($Name)
+            {
+                Command    { $This.Command.Current()            }
+                DomainType { $This.Command.DomainType.Current() }
+                ForestMode { $This.Command.ForestMode.Current() }
+                DomainMode { $This.Command.DomainMode.Current() }
+            }
+
+            return $xItem
+        }
+        [Object] Current()
+        {
+            return $This.Command.Current()
+        }
+        SetServer([UInt32]$Server)
+        {
+            ForEach ($Name in "ForestMode", "DomainMode")
+            {
+                $xItem          = $This.Command.$Name
+                $xItem.Selected = $Server
+                $xItem.SetMin($Server)
+            }
+
+            $This.SetForestMode($Server)
+            $This.SetDomainMode($Server)
+        }
+        SetDomainType([UInt32]$Index)
+        {
+            $This.Command.SetDomainType($Index)
+        }
+        [Object] CurrentDomainType()
+        {
+            return $This.Command.CurrentDomainType()
+        }
+        SetForestMode([UInt32]$Index)
+        {
+            $This.Command.SetForestMode($Index)
+
+            $This.Get("ForestMode").SetValue($This.CurrentForestMode().Index)
+        }
+        [Object] CurrentForestMode()
+        {
+            return $This.Command.CurrentForestMode()
+        }
+        SetDomainMode([UInt32]$Index)
+        {
+            $This.Command.SetDomainMode($Index)
+
+            $This.Get("DomainMode").SetValue($This.CurrentDomainMode().Index)
+        }
+        [Object] CurrentDomainMode()
+        {
+            return $This.Command.CurrentDomainMode()
+        }
+        ToggleStaging()
+        {
+            $This.Staging = !$This.Staging
+        }
+        Stage([string]$Id, [Object]$Xaml)
+        {
+            Switch ($Id)
+            {
+                ProfileType
                 {
-                    If ($Check.DhcpServer -notmatch "(\d+\.){3}\d+")
+                    ForEach ($DisplayName in $This.ProfileType("ProfileType"))
                     {
-                        $This.Update(0,"[!] Static IP Address not set")
+                        $Token = Switch ($DisplayName)
+                        {
+                            ForestMode                    { "Mode", "ModeForest"                  }
+                            DomainMode                    { "Mode", "ModeDomain"                  }
+                            SafeModeAdministratorPassword { "Pass", "DsrmPasswordText"            }
+                            Confirm                       { "Pass", "DsrmConfirmText"             }
+                            InstallDns                    { "Role", "RoleInstallDns"              }
+                            CreateDnsDelegation           { "Role", "RoleCreateDnsDelegation"     }
+                            CriticalReplicationOnly       { "Role", "RoleCriticalReplicationOnly" }
+                            NoGlobalCatalog               { "Role", "RoleNoGlobalCatalog"         }
+                            DatabasePath                  { "Path", "PathDatabaseText"            }
+                            SysvolPath                    { "Path", "PathSysvolText"              }
+                            LogPath                       { "Path", "PathLogText"                 }
+                            ParentDomainName              { "Name", "NameParentDomainText"        }
+                            DomainName                    { "Name", "NameDomainText"              }
+                            DomainNetBiosName             { "Name", "NameDomainNetBiosText"       }
+                            NewDomainName                 { "Name", "NameNewDomainText"           }
+                            NewDomainNetBiosName          { "Name", "NameNewDomainNetBiosText"    }
+                            ReplicationSourceDc           { "Mode", "ModeReplicationSourceDc"     }
+                            SiteName                      { "Mode", "ModeSiteName"                }
+                        }
+
+                        $Slot  = $Token[0]
+                        $xName = $Token[1]
+            
+                        $This.Add($Slot, $DisplayName, $xName, $Xaml.Get($xName))
+                    }
+                }
+                ProfileBox
+                {
+                    ForEach ($DisplayName in $This.ProfileType("ProfileBoxType"))
+                    {
+                        $Token = Switch ($DisplayName)
+                        {
+                            ForestModeBox           { "Mode", "ModeForestBox"              }
+                            DomainModeBox           { "Mode", "ModeDomainBox"              }
+                            ReplicationSourceDcBox  { "Mode", "ModeReplicationSourceDcBox" }
+                            SiteNameBox             { "Mode", "ModeSiteNameBox"            }
+                            ParentDomainNameBox     { "Name", "NameParentDomainBox"        }
+                            DomainNameBox           { "Name", "NameDomainBox"              }
+                            DomainNetBiosNameBox    { "Name", "NameDomainNetBiosBox"       }
+                            NewDomainNameBox        { "Name", "NameNewDomainBox"           }
+                            NewDomainNetBiosNameBox { "Name", "NameNewDomainNetBiosBox"    }
+                        }
+
+                        $Slot  = $Token[0]
+                        $xName = $Token[1]
+
+                        $This.AddBox($Slot, $DisplayName, $xName, $Xaml.Get($xName))
                     }
                 }
             }
+        }
+        Refresh()
+        {
+            $This.Clear()
 
-            # Load features
-            $This.Feature  = $This.New("Feature")
+            $This.Stage("ProfileType", $This.Xaml)
+            $This.Stage("ProfileBox",  $This.Xaml)
 
-            # Check if system is a virtual machine
-            If ($This.System.ComputerSystem.Model -match "Virtual")
+            ForEach ($Item in $This.Item | ? Slot -eq "Pass")
             {
-                $This.Update(0,"[!] Current system is a virtual machine")
-                $This.Module.Write(1,$This.Console.Last().Status)
-
-                ForEach ($Item in $This.Feature.Output | ? Type -eq Veridian)
-                {
-                    $Item.Enable  = 0
-                    $Item.Install = 0
-                }
+                $Item.SetRetain($True)
             }
 
-            # ================ #
-            # Caption | Server #
-            # ================ #
+            $This.Max    = @{
 
-            # Server information
-            $This.Caption  = $This.System.OperatingSystem.Caption
-            $This.Server   = Switch -Regex ($This.Caption)
-            {
-                "(2000)"        { 0 } "(2003)"        { 1 } "(2008 (?!R2))" { 2 } 
-                "(2008 R2)"     { 3 } "(2012 (?!R2))" { 4 } "(2012 R2)"     { 5 } 
-                "(2016)"        { 6 } "(2019)"        { 7 } "(2022)"        { 8 } 
+                Name     = ($This.Item.Name     | Sort-Object Length)[-1]
+                Type     = ($This.Item.Type     | Sort-Object Length)[-1]
+                Property = ($This.Item.Property | Sort-Object Length)[-1]
             }
-
-            If ($This.Server -le 3)
-            {
-                $This.Update(0,"[!] This operating system may not support this function")
-            }
-
-            # Stage command (Forest/Domain) modes
-            ForEach ($Name in "ForestMode","DomainMode")
-            {
-                $Item          = $This.Control.$Name
-                $Item.Selected = $This.Server
-                $Item.SetMin($This.Server)
-            }
-
-            # ================================================ #
-            # Validation | Execution | Connection | Credential #
-            # ================================================ #
-
-            # Get validation controller
-            $This.Validation    = $This.New("Validation")
-
-            # Load execution controller
-            $This.Execution     = $This.New("Execution")
-
-            # Set (connection + credential) to $Null
-            $This.Connection    = $Null
-            $This.Credential    = $Null
-
-            $This.Update(0,"[+] Staged  : Main")
-        }
-        [Object] New([String]$Name)
-        {
-            # Returns an instantiation of the named (function/class)
-            $Item = Switch ($Name)
-            {
-                Xaml       { [XamlWindow][FEDCPromoXaml]::Content           }
-                Control    {         [CommandController]::New()             }
-                Profile    {         [ProfileController]::New($This.Xaml)   }
-                Module     { Get-FEModule -Mode 1                           }
-                System     { Get-FESystem -Mode 0 -Level 3                  }
-                Network    { Get-FENetwork -Mode 7                          }
-                Feature    {         [FeatureController]::New()             }
-                Validation {      [ValidationController]::New()             }
-                Execution  {       [ExecutionController]::New()             }
-            }
-
-            # Logs the instantiation of the named (function/class)
-            Switch ([UInt32]!!$Item)
-            {
-                0 { $This.Update(-1,"[!] Fail : [$Name]") }
-                1 { $This.Update( 1,"[+] Pass : [$Name]") }
-            }
-
-            Return $Item
-        }
-        [Object] InputObjectController([String]$Path)
-        {
-            Return [InputObjectController]::New($Path)
-        }
-        [String] ProgramData()
-        {
-            # Returns the program data path
-            Return [Environment]::GetEnvironmentVariable("ProgramData")
-        }
-        [String] MachineName()
-        {
-            # Returns the machine name
-            Return [Environment]::MachineName
-        }
-        [String] SystemRoot()
-        {
-            # Returns the system root path
-            Return [Environment]::GetEnvironmentVariable("SystemRoot")
-        }
-        [UInt32] TestPath([String]$Path)
-        {
-            Return [System.IO.Directory]::Exists($Path)
-        }
-        [String] OutputFolder()
-        {
-            $Path = $This.ProgramData()
-
-            ForEach ($Item in "Secure Digits Plus LLC", "FEDCPromo", $This.Console.Start.Time.ToString("yyyyMMdd"))
-            {
-                $Path = $Path, $Item -join "\"
-                If (!$This.TestPath($Path))
-                {
-                    [System.IO.Directory]::CreateDirectory($Path) | Out-Null
-                }
-            }
-
-            Return $Path
-        }
-        [Object] InstallWindowsFeature([String]$Name)
-        {
-            # Installs a specified feature
-            Return Install-WindowsFeature -Name $Name -IncludeAllSubfeature -IncludeManagementTools
-        }
-        [String] InsertLine([String]$Char)
-        {
-            $Line = "$($Char[0])"
-            Return $Line.PadRight(80,$Line)
         }
         [String] ProfileControlStatus([Object]$Item)
         {
@@ -2117,346 +3165,49 @@ Function Get-FEDCPromo
             Return $Line -f @(" ","X")[$Item.State],
                             $Item.Index, 
                             $Item.Slot, 
-                            $Item.Name.PadRight($This.Profile.Max.Name.Length," "),
-                            $Item.Type.PadRight($This.Profile.Max.Type.Length," "),
-                            $Item.Property.PadRight($This.Profile.Max.Property.Length," "),
+                            $Item.Name.PadRight($This.Max.Name.Length, " "),
+                            $Item.Type.PadRight($This.Max.Type.Length, " "),
+                            $Item.Property.PadRight($This.Max.Property.Length, " "),
                             $Item.Value
-        }
-        [String] Icon([UInt32]$Type)
-        {
-            # Returns the (success/failure) graphic based on the type 
-            Return $This.Module._Control(@("failure.png","success.png")[$Type]).Fullname
-        }
-        [Object] ValidationType([String]$Type)
-        {
-            # Retrieves a list of specific item types from the validation controller
-            Return $This.Validation.Output | ? Type -eq $Type | % Value
-        }
-        [Object] Reserved()
-        {
-            # Returns reserved items from the validation controller
-            Return $This.ValidationType("Reserved")
-        }
-        [Object] Legacy()
-        {
-            # Returns legacy items from the validation controller
-            Return $This.ValidationType("Legacy")
-        }
-        [Object] SecurityDescriptor()
-        {
-            # Returns security descriptor items from the validation controller
-            Return $This.ValidationType("SecurityDescriptor")
         }
         [String] DefaultText([String]$Name)
         {
-            # Returns the default string for the properties below
-            $Item = Switch ($Name)
+            return @(Switch ($Name)
             {
                 ParentDomainName     { "<Enter Domain Name> or <Credential>"  }
                 DomainName           { "<Enter Domain Name> or <Credential>"  }
-                DomainNetBIOSName    { "<Enter NetBIOS Name> or <Credential>" }
+                DomainNetBiosName    { "<Enter NetBios Name> or <Credential>" }
                 NewDomainName        { "<Enter New Domain Name>"              }
-                NewDomainNetBIOSName { "<Enter New NetBIOS Name>"             }
-            }
-
-            Return $Item
-        }
-        ToggleStaging()
-        {
-            # Toggles whether event handlers are (engaged/suppressed)
-            $This.Staging = !$This.Staging
-        }
-        SetForestMode([UInt32]$Index)
-        {
-            $Item = $This.Control.ForestMode
-            If ($Index -in $Item.Output.Index)
-            {
-                $Item.Selected = $Index
-            }
-            Else
-            {
-                $Item.Selected = ($Item.Output | ? Enable)[0].Index
-            }
-
-            $This.Get("ForestMode").SetValue($Item.Current().Index)
-        }
-        SetDomainMode([UInt32]$Index)
-        {
-            $Item = $This.Control.DomainMode
-            If ($Index -in $Item.Output.Index)
-            {
-                $Item.Selected = $Index
-            }
-            Else
-            {
-                $Item.Selected = ($Item.Output | ? Enable)[0].Index
-            }
-
-            $This.Get("DomainMode").SetValue($Item.Current().Index)
-        }
-        SetProfile([UInt32]$Index)
-        {
-            $This.Update(0,$This.InsertLine("="))
-            $This.Update(0,"[~] Profile -> [Command]")
-            $This.Update(0,$This.InsertLine(" "))
-
-            # Sets the currently selected profile
-            $This.Control.Slot                = $Index
-            $This.Control.Command.Selected    = $Index
-            $This.Control.DomainType.Selected = $Index
-
-            # Selects the currently selected command
-            $Command                          = $This.Control.Command.Current()
-
-            # Applies the currently selected command
-            $This.Profile.Index               = $Command.Index
-            $This.Profile.Type                = $Command.Type
-            $This.Profile.Name                = $Command.Name
-            $This.Profile.Description         = $Command.Description
-
-            # Collects the current selection
-            $Line  = @( )
-            $Line += "Index       : {0}" -f $Command.Index
-            $Line += "Type        : {0}" -f $Command.Type
-            $Line += "Name        : {0}" -f $Command.Name
-            $Line += "Description : {0}" -f $Command.Description
-
-            # Writes the current selection collection to console
-            $Line  | % { $This.Update(1,$_) }
-            
-            # Changes the selected command
-            $Item                             = $This.Xaml.Get("CommandSlot")
-            $Item.SelectedIndex               = $Index
-            $This.Update(0,$This.InsertLine(" "))
-    
-            # Process each (profile/Xaml) object
-            $This.Update(0,$This.InsertLine("="))
-            $This.Update(0,"[~] Profile -> [Xaml]")
-            $This.Update(0,$This.InsertLine(" "))
-
-            $This.ToggleStaging()
-
-            ForEach ($Item in $This.Profile.Item)
-            {
-                $Item.State           = Switch ($Item.Name)
-                {
-                    ForestMode                    { @(1,0,0,0)[$Index] }
-                    DomainMode                    { @(1,1,1,0)[$Index] }
-                    ReplicationSourceDc           { @(0,0,0,1)[$Index] }
-                    Sitename                      { @(0,1,1,1)[$Index] }
-                    InstallDns                    { @(1,1,1,1)[$Index] }
-                    CreateDnsDelegation           { @(1,1,1,1)[$Index] }
-                    CriticalReplicationOnly       { @(0,0,0,1)[$Index] }
-                    NoGlobalCatalog               { @(0,1,1,1)[$Index] }
-                    DatabasePath                  { @(1,1,1,1)[$Index] }
-                    SysvolPath                    { @(1,1,1,1)[$Index] }
-                    LogPath                       { @(1,1,1,1)[$Index] }
-                    ParentDomainName              { @(0,1,1,0)[$Index] }
-                    DomainName                    { @(1,0,0,1)[$Index] }
-                    DomainNetBiosName             { @(1,0,0,0)[$Index] }
-                    NewDomainName                 { @(0,1,1,0)[$Index] }
-                    NewDomainNetBiosName          { @(0,1,1,0)[$Index] }
-                    SafeModeAdministratorPassword { @(1,1,1,1)[$Index] }
-                    Confirm                       { @(1,1,1,1)[$Index] }
-                }
-
-                $Item.Control.IsEnabled = $Item.State
-
-                $Value = Switch ($Item.Slot)
-                {
-                    Mode 
-                    {
-                        Switch ($Item.Name)
-                        {
-                            ForestMode { $This.Control.ForestMode.Selected }
-                            DomainMode { $This.Control.DomainMode.Selected }
-                            Default    { 0 }
-                        }
-                    }
-                    Role
-                    {
-                        Switch ($Item.Name)
-                        {
-                            InstallDns                { @(1,1,1,1)[$Index] }
-                            CreateDnsDelegation       { @(0,0,1,0)[$Index] }
-                            CriticalReplicationOnly   { @(0,0,0,0)[$Index] }
-                            NoGlobalCatalog           { @(0,0,0,0)[$Index] }
-                        }
-                    }
-                    Path
-                    {
-                        Switch ($Item.Name)
-                        {
-                            DataBasePath { "{0}\NTDS"   -f $This.SystemRoot() }
-                            SysVolPath   { "{0}\SYSVOL" -f $This.SystemRoot() }
-                            LogPath      { "{0}\NTDS"   -f $This.SystemRoot() }
-                        }
-                    }
-                    Name
-                    {
-                        Switch ($Item.Name)
-                        {
-                            ParentDomainName     { "<Enter Domain Name> or <Credential>"  }
-                            DomainName           { "<Enter Domain Name> or <Credential>"  }
-                            DomainNetBIOSName    { "<Enter NetBIOS Name> or <Credential>" }
-                            NewDomainName        { "<Enter New Domain Name>"              }
-                            NewDomainNetBIOSName { "<Enter New NetBIOS Name>"             }
-                        }
-                    }
-                    Pass
-                    {
-                        $Null
-                    }
-                }
-
-                $Item.SetValue($Value)
-                If ($Item.Slot -eq "Path")
-                {
-                    $Item.Check  = 1
-                    $Item.Reason = "[+] Passed"
-                }
-
-                $Box = $This.Profile.Box | ? Root -eq $Item.Name
-                If ($Box)
-                {
-                    $Box.SetValue(@("Collapsed","Visible")[$Item.State])
-                }
-
-                $This.Update(1,$This.ProfileControlStatus($Item))
-            }
-
-            $This.Update(0,$This.InsertLine(" "))
-
-            # (Credential/Server/Connection)
-            $This.Update(0,$This.InsertLine("="))
-            $This.Update(0,"[~] Profile -> [Credential]")
-            $This.Update(0,$This.InsertLine(" "))
-
-            ForEach ($Name in "CredentialBox",
-                              "ServerText",
-                              "ServerPort",
-                              "ServerConnect",
-                              "ServerList",
-                              "CredentialText",
-                              "CredentialPassword",
-                              "CredentialConfirm",
-                              "ConnectionBox",
-                              "Connection",
-                              "ConnectionExtension")
-            {
-                $Item            = $This.Xaml.Get($Name)
-                $Item.IsEnabled  = $Index -gt 0
-            }
-
-            ForEach ($Name in $This.Xaml.Types | ? Name -match "Credential")
-            {
-                $Item            = $This.Xaml.Get($Name)
-                $State           = [UInt32]($This.Profile.Index -gt 0)
-                $Item.Visibility = @("Collapsed","Visible")[$State]
-                $Item.IsEnabled  = $State
-
-                If ($Item.Type -eq "Image")
-                {
-                    $Item.Source = $Null
-                }
-                If ($Item.Type -eq "TextBox")
-                {
-                    $Item.Text   = $Null
-                }
-
-                $This.Update(0,("[{0}] {1}" -f @(" ","X")[$State], $Name))
-            }
-
-            $This.Update(0,$This.InsertLine(" "))
-
-            $This.ToggleStaging()
-        }
-        Reset([Object]$xSender,[Object]$Object)
-        {
-            $xSender.Items.Clear()
-            ForEach ($Item in $Object)
-            {
-                $xSender.Items.Add($Item)
-            }
-        }
-        [Object] Get([String]$Name)
-        {
-            # Returns the specified profile item from profile controller
-            Return $This.Profile.Item | ? Name -eq $Name
+                NewDomainNetBiosName { "<Enter New NetBios Name>"             }
+            })
         }
         Toggle([String]$Name)
         {
-            $Item = $This.Get($Name)
-            If ($Item.Type -eq "CheckBox")
-            {
-                $Item.SetValue(!$Item.GetValue())
-            }
+            $xItem = $This.Get($Name)
 
-            $Line = "[{0}] {1}" -f @(" ","X")[$Item.State], $Item.Name
-            $This.Update(1,$Line)
+            If ($xItem.Type -eq "CheckBox")
+            {
+                $xItem.SetValue(!$xItem.GetValue())
+            }
         }
-        Validate([Object]$Item,[String]$Reason)
+        Validate([Object]$Item, [String]$Reason)
         {
-            If ($Item.Type -in "TextBox","PasswordBox")
+            If ($Item.Type -in "TextBox", "PasswordBox")
             {
                 $Item.Check  = [UInt32]($Reason -eq "[+] Passed")
                 $Item.Reason = $Reason
             }
         }
-        Check([String]$Name)
-        {
-            $Item       = $This.Get($Name)
-            $Item.Value = $Item.Control.Text
-            $Icon       = $This.Xaml.Get("${Name}Icon")
-
-            If (!$This.Staging)
-            {
-                Switch ($Item.State)
-                {
-                    0
-                    {
-                        $Item.Control.Visibility = "Collapsed"
-                        $Icon.Source             = $Null
-                        $Icon.Tooltip            = $Null
-                        $Icon.Visibility         = "Collapsed"
-                    }
-                    1
-                    {
-                        $This.Update(0,"[~] Field [$Name]")
-
-                        Switch ($Name)
-                        {
-                            {$_ -in "ParentDomainName","DomainName"}
-                            { 
-                                $This.CheckItem("Domain",$Item) 
-                            }
-                            {$_ -in "DomainNetBiosName","NewDomainNetBiosName"}
-                            {
-                                $This.CheckItem("NetBios",$Item)
-                            }
-                            {$_ -eq "NewDomainName" -and $This.Control.Slot -eq 1}
-                            {
-                                $This.CheckItem("Tree",$Item)
-                            }
-                            {$_ -eq "NewDomainName" -and $This.Control.Slot -eq 2}
-                            {
-                                $This.CheckItem("Child",$Item)
-                            }
-                        }
-    
-                        $Item.Control.Visibility = "Visible"
-                        $Icon.Source             = $This.Icon($Item.Check)
-                        $Icon.Tooltip            = $Item.Reason
-                        $Icon.Visibility         = "Visible"
-                    }
-                }
-
-                $This.Total()
-            }
-        }
-        CheckItem([String]$Type,[Object]$Item)
+        CheckItem([String]$Type, [Object]$Item)
         {
             $X = $Null
+
+            If ([String]::IsNullOrWhiteSpace($Item.Value))
+            {
+                $This.Validate($Item, "[!] Empty input")
+                Return
+            }
+
             Switch ($Type)
             {
                 Domain
@@ -2477,7 +3228,7 @@ Function Get-FEDCPromo
                     { 
                         $X = "[!] Invalid characters"
                     }
-                    ElseIf ($Item.Value[0,-1] -match "(\W)")
+                    ElseIf ($Item.Value[0,-1] -match '^[.-]|[.-]$')
                     {
                         $X = "[!] First/Last Character cannot be a '.' or '-'"
                     }
@@ -2496,7 +3247,7 @@ Function Get-FEDCPromo
                 }
                 NetBios
                 {
-                    If ($Item.Value -eq $This.Connection.NetBIOS)
+                    If ($This.Connection -and $Item.Value -eq $This.Connection.NetBios)
                     {
                         $X = "[!] New NetBIOS ID cannot be the same as the parent domain NetBIOS"
                     }
@@ -2535,7 +3286,7 @@ Function Get-FEDCPromo
                 }
                 Tree
                 {
-                    If ($Item.Value -match [Regex]::Escape($This.Get("ParentDomainName").Text))
+                    If ($Item.Value -match [Regex]::Escape($This.Get("ParentDomainName").Value))
                     {
                         $X = "[!] Cannot be a (child/host) of the parent"
                     }
@@ -2574,7 +3325,7 @@ Function Get-FEDCPromo
                 }
                 Child
                 {
-                    If ($Item.Value -notmatch ".$($This.Get("ParentDomainName").Text)")
+                    If ($Item.Value -notmatch ".$($This.Get("ParentDomainName").Value)")
                     {
                         $X = "[!] Must be a (child/host) of the parent"
                     }
@@ -2605,14 +3356,67 @@ Function Get-FEDCPromo
                 }
             }
 
-            $This.Validate($Item,$X)
+            $This.Validate($Item, $X)
+        }
+        Check([String]$Name)
+        {
+            $xItem       = $This.Get($Name)
 
-            $This.Update($Item.Check,$Item.Reason)
+            If (!$xItem -or !$xItem.State)
+            {
+                Return
+            }
+
+            $xItem.Value = $xItem.Control.Text
+            $xIcon       = $This.Xaml.Get(($xItem.Name -Replace "Text$", "Icon"))
+
+            Switch ($xItem.State)
+            {
+                0
+                {
+                    $xItem.Control.Visibility = "Collapsed"
+                    $xIcon.Source              = $Null
+                    $xIcon.Tooltip             = $Null
+                    $xIcon.Visibility          = "Collapsed"
+                }
+                1
+                {
+                    Switch ($Name)
+                    {
+                        {$_ -in "DatabasePath", "SysvolPath", "LogPath"}
+                        {
+                            $Valid = $This.Validation.DirectoryPath($xItem.Value)
+
+                            $xItem.Check  = [UInt32]$Valid
+                            $xItem.Reason = @("[!] Invalid directory path", "[+] Passed")[$xItem.Check]
+                        }
+                        {$_ -in "ParentDomainName", "DomainName"}
+                        { 
+                            $This.CheckItem("Domain", $xItem) 
+                        }
+                        {$_ -in "DomainNetBiosName", "NewDomainNetBiosName"}
+                        {
+                            $This.CheckItem("NetBios", $xItem)
+                        }
+                        {$_ -eq "NewDomainName" -and $This.Command.Slot -eq 1}
+                        {
+                            $This.CheckItem("Tree", $xItem)
+                        }
+                        {$_ -eq "NewDomainName" -and $This.Command.Slot -eq 2}
+                        {
+                            $This.CheckItem("Child", $xItem)
+                        }
+                    }
+
+                    $xItem.Control.Visibility = "Visible"
+                    $xIcon.Source              = $This.Icon[$xItem.Check]
+                    $xIcon.Tooltip             = $xItem.Reason
+                    $xIcon.Visibility          = "Visible"
+                }
+            }
         }
         CheckPassword()
         {
-            $This.Update(0,"[~] Checking password")
-
             $Pattern        = $This.Validation.Password()
             $Password       = $This.Get("SafeModeAdministratorPassword")
             $Password.Value = $Password.Control.Password
@@ -2624,11 +3428,11 @@ Function Get-FEDCPromo
             {
                 Default
                 {
-                    $This.Validate($Password,"[!] 10 chars: (1+) Upper/Lower/Special/Numeric")
+                    $This.Validate($Password, "[!] 10 chars: (1+) Upper/Lower/Special/Numeric")
                 }
                 $Pattern
                 {
-                    $This.Validate($Password,"[+] Passed")
+                    $This.Validate($Password, "[+] Passed")
                 }
             }
 
@@ -2636,416 +3440,429 @@ Function Get-FEDCPromo
             {
                 0
                 {
-                    $This.Validate($Confirm,"[!] Password not valid")
+                    $This.Validate($Confirm, "[!] Password not valid")
                 }
                 1
                 {
                     If ($Confirm.Value -ne $Password.Value)
                     {
-                        $This.Validate($Confirm,"[!] Confirmation error")
+                        $This.Validate($Confirm, "[!] Confirmation error")
                     }
                     ElseIf ($Confirm.Value -eq $Password.Value)
                     {
-                        $This.Validate($Confirm,"[+] Passed")
+                        $This.Validate($Confirm, "[+] Passed")
                     }
                 }
             }
 
-            $This.Update($Password.Check,$Password.Reason)
-            $This.Update( $Confirm.Check, $Confirm.Reason)
-
-            ForEach ($Item in $Password, $Confirm)
+            ForEach ($xItem in $Password, $Confirm)
             {
-                $Icon         = $This.Xaml.Get("$($Item.Name)Icon")
-                $Icon.Source  = $This.Icon($Item.Check)
-                $Icon.Tooltip = $Item.Reason
+                $xIcon         = $This.Xaml.Get(($xItem.Name -Replace "Text$", "Icon"))
+                $xIcon.Source  = $This.Icon[$xItem.Check]
+                $xIcon.Tooltip = $xItem.Reason
             }
-
-            $This.Total()
         }
         Browse([String]$Name)
         {
-            $List = $This.Profile.Item | ? Slot -eq Path | % Name
-            If ($Name -notin $List)
+            $Object                  = $This.Get($Name)
+            IF (!$Object)
             {
-                $This.Error(-1,"[!] Invalid <browse> option")
+                Throw "Exception [!} Invalid <browse> option"
             }
 
-            $Object                  = $This.Get($Name)
-            $Item                    = New-Object System.Windows.Forms.FolderBrowserDialog
-            $Item.ShowDialog()
-        
-            If (!$Item.SelectedPath)
+            $xItem                   = [System.Windows.Forms.FolderBrowserDialog]::New()
+
+            Try
             {
-                $Item.SelectedPath   = $Object.Value
+                If ($Object.Value -and [System.IO.Directory]::Exists($Object.Value))
+                {
+                    $xItem.SelectedPath = $Object.Value
+                }
+
+                If ($xItem.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK)
+                {
+                    $Object.SetValue($xItem.SelectedPath)
+                }
             }
-            Else
+            Finally
             {
-                $Object.SetValue($Item.SelectedPath)
+                $xItem.Dispose()
             }
         }
         Total()
         {
-            $This.Execution.Clear("Summary")
-            
-            ForEach ($Item in $This.Profile.Item | ? State | ? Property -match "(Text|Password)")
+            $This.Summary = @($This.Item | ? State | ? Property -match "(Text|Password)")
+
+            $Grid = $This.Xaml.Get("Summary")
+            $Grid.Items.Clear()
+
+            ForEach ($Item in $This.Summary)
             {
-                $This.Execution.Summary += $Item
+                [Void]$Grid.Items.Add($Item)
             }
 
-            $This.Reset($This.Xaml.IO.Summary,$This.Execution.Summary)
-
-            $This.Xaml.IO.Start.IsEnabled = 0 -notin $This.Execution.Summary.Check
-            $This.Xaml.IO.Test.IsEnabled  = 0 -notin $This.Execution.Summary.Check
-            $This.Xaml.IO.Save.IsEnabled  = 0 -notin $This.Execution.Summary.Check
-
+            $Ready = 0 -notin $This.Summary.Check
+            
+            ForEach ($Name in "Start", "Test", "Save")
+            {
+                $This.Xaml.Get($Name).IsEnabled = $Ready
+            }
         }
-        StageXaml()
+        [Object] ValidationType([String]$Type)
         {
-            $Ctrl          = $This
+            Return $This.Validation.Output | ? Type -eq $Type | % Value
+        }
+        [Object] Reserved()
+        {
+            Return $This.ValidationType("Reserved")
+        }
+        [Object] Legacy()
+        {
+            Return $This.ValidationType("Legacy")
+        }
+        [Object] SecurityDescriptor()
+        {
+            Return $This.ValidationType("SecurityDescriptor")
+        }
+        [Object] Output()
+        {
+            $Out = [PSCustomObject]::New()
 
-            $This.Update(0,"[~] Staging : Xaml")
-
-            # // ===========
-            # // | Command |
-            # // ===========
-
-            # [ComboBox] Command slot 
-            $Ctrl.Reset($Ctrl.Xaml.IO.CommandSlot,$Ctrl.Control.Command.Output.Type)
-
-            # [ComboBox] Command slot (Event handler)
-            $Ctrl.Xaml.IO.CommandSlot.Add_SelectionChanged(
+            ForEach ($Item in $This.Item | ? State -eq 1)
             {
-                $Ctrl.SetProfile($Ctrl.Xaml.IO.CommandSlot.SelectedIndex)
-                $Ctrl.Reset($Ctrl.Xaml.IO.Command,$Ctrl.Profile)          
-            })
+                $Value = $Item.Value
 
-            # // ========
-            # // | Mode |
-            # // ========
-
-            # [DataGrid] OS Caption
-            $Ctrl.Reset($Ctrl.Xaml.IO.OperatingSystemCaption,$Ctrl.System.OperatingSystem)
-
-            # [Datagrid] OS Properties 
-            $Ctrl.Reset($Ctrl.Xaml.IO.OperatingSystemExtension,$Ctrl.System.OperatingSystem)
-
-            # [ComboBox] Forest mode
-            $Ctrl.Reset($Ctrl.Xaml.IO.ForestMode,$Ctrl.Control.ForestMode.Output)
-
-            # [ComboBox -> Ctrl.Control -> Datagrid] Forest mode (Event handler)
-            $Ctrl.Xaml.IO.ForestMode.Add_SelectionChanged(
-            {
-                $Ctrl.Control.ForestMode.Selected = $Ctrl.Xaml.IO.ForestMode.SelectedIndex
-                $Ctrl.Reset($Ctrl.Xaml.IO.ForestModeExtension,$Ctrl.Control.ForestMode.Current())
-                $Item        = $Ctrl.Get("ForestMode")
-                $Item.Check  = 1
-                $Item.Reason = "[+] Passed"
-            })
-
-            # [ComboBox] Domain mode
-            $Ctrl.Reset($Ctrl.Xaml.IO.DomainMode,$Ctrl.Control.DomainMode.Output)
-
-            # [ComboBox -> Ctrl.Control -> Datagrid] Domain mode (Event handler)
-            $Ctrl.Xaml.IO.DomainMode.Add_SelectionChanged(
-            {
-                $Ctrl.Control.DomainMode.Selected = $Ctrl.Xaml.IO.DomainMode.SelectedIndex
-                $Ctrl.Reset($Ctrl.Xaml.IO.DomainModeExtension,$Ctrl.Control.DomainMode.Current())
-                $Item        = $Ctrl.Get("DomainMode")
-                $Item.Check  = 1
-                $Item.Reason = "[+] Passed"
-            })
-
-            # [ComboBox] Replication Source Dc
-            $Ctrl.Reset($Ctrl.Xaml.IO.ReplicationSourceDC,$Null)
-
-            # [ComboBox -> Ctrl.Control -> Datagrid] Replication Source Dc (Event handler)
-            $Ctrl.Xaml.IO.ReplicationSourceDc.Add_SelectionChanged(
-            {
-                If ($Ctrl.Xaml.IO.ReplicationSourceDc.SelectedIndex -ne -1)
+                If ($Item.DisplayName -in "ReplicationSourceDc", "SiteName")
                 {
-                    $Item        = $Ctrl.Get("ReplicationSourceDc")
-                    $Item.Check  = 1
-                    $Item.Reason = "[+] Passed"
+                    $I = $Item.Control.SelectedIndex
+
+                    if ($I -ge 0)
+                    {
+                        $Value = [String]$Item.Control.Items[$I]
+                    }
+                    else
+                    {
+                        Continue
+                    }
+
+                    If ($Item.DisplayName -eq "ReplicationSourceDc" -and $Value -eq "<Any>")
+                    {
+                        Continue
+                    }
                 }
-            })
 
-            # [ComboBox] Sitename
-            $Ctrl.Reset($Ctrl.Xaml.IO.ReplicationSourceDC,$Null)
+                $Out | Add-Member -MemberType NoteProperty -Name $Item.DisplayName -Value $Value
+            }
 
-            # [ComboBox -> Ctrl.Control -> Datagrid] Domain mode (Event handler)
-            $Ctrl.Xaml.IO.Sitename.Add_SelectionChanged(
+            Return $Out
+        }
+        [Hashtable] Parameters()
+        {
+            $Out = @{}
+
+            ForEach ($Property in $This.Output().PSObject.Properties)
             {
-                If ($Ctrl.Xaml.IO.Sitename.SelectedIndex -ne -1)
+                Switch ($Property.Name)
                 {
-                    $Item        = $Ctrl.Get("Sitename")
-                    $Item.Check  = 1
-                    $Item.Reason = "[+] Passed"
+                    {$_ -in "Confirm", "SafeModeAdministratorPassword"}
+                    {
+                        Continue
+                    }
+
+                    {$_ -in "ForestMode", "DomainMode"}
+                    {
+                        $Value = $Property.Value
+
+                        If ($Value -ge 6)
+                        {
+                            $Value = "WinThreshold"
+                        }
+                        Else
+                        {
+                            $Value = [String][WindowsServerType]$Value
+                        }
+
+                        $Out[$Property.Name] = $Value
+                    }
+
+                    Default
+                    {
+                        $Out[$Property.Name] = $Property.Value
+                    }
                 }
-            })
+            }
 
-            # // ============
-            # // | Features |
-            # // ============
-
-            # [DataGrid] Windows Features
-            $Ctrl.Reset($Ctrl.Xaml.IO.Feature,$Ctrl.Feature.Output)
-
-            # // =========
-            # // | Roles |
-            # // =========
-
-            # [CheckBox] Install Dns (Event handler)
-            $Ctrl.Xaml.IO.InstallDns.Add_IsEnabledChanged(
+            If ($This.Command.Slot -in 1, 2)
             {
-                $Ctrl.Toggle("InstallDns")
-            })
+                $Out["DomainType"] = $This.CurrentDomainType().Value
+            }
 
-            # [CheckBox] Create Dns Delegation (Event handler)
-            $Ctrl.Xaml.IO.CreateDnsDelegation.Add_IsEnabledChanged(
-            {
-                $Ctrl.Toggle("CreateDnsDelegation")
-            })
+            Return $Out
+        }
+        [String] SystemRoot()
+        {
+            Return [Environment]::GetEnvironmentVariable("SystemRoot")
+        }
+        [Object] ProfileItem([UInt32]$Index, [String]$Slot, [String]$DisplayName, [String]$Name, [Object]$Control)
+        {
+            Return [ProfileItem]::New($Index, $Slot, $DisplayName, $Name, $Control)
+        }
+        [Object] ProfileBoxItem([UInt32]$Index, [String]$Slot, [String]$DisplayName, [String]$Name, [Object]$Control)
+        {
+            Return [ProfileBoxItem]::New($Index, $Slot, $DisplayName, $Name, $Control)
+        }
+        [String] ToString()
+        {
+            Return "<FEDCPromo.ProfileController>"
+        }
+    }
+    
+    # // ====================================================================
+    # // | [FEDCPromo.Controller]: Orchestrates all components of FEDCPromo |
+    # // ====================================================================
 
-            # [CheckBox] No Global Catalog (Event handler)
-            $Ctrl.Xaml.IO.NoGlobalCatalog.Add_IsEnabledChanged(
-            {
-                $Ctrl.Toggle("NoGlobalCatalog")
-            })
-
-            # [CheckBox] Critical Replication Only (Event handler)
-            $Ctrl.Xaml.IO.CriticalReplicationOnly.Add_IsEnabledChanged(
-            {
-                $Ctrl.Toggle("CriticalReplicationOnly")
-            })
-
-            # // =========
-            # // | Paths |
-            # // =========
-
-            # [Button] Database path (Event handler)
-            $Ctrl.Xaml.IO.DatabaseBrowse.Add_Click(
-            {
-                $Ctrl.Browse("DatabasePath")
-            })
+    Class FEDCPromoController
+    {
+        [Object]     $Module
+        [UInt32]       $Mode
+        [Enum]        $Phase = [FEDCPromoPhase]::Initial
+        [Bool]      $Staging
+        [Bool]         $Test
+        [Object]     $System
+        [String]    $Caption
+        [UInt32]     $Server
+        [Object]    $Network
+        [Object]    $Feature
+        [Object]       $Xaml
+        [Object]    $Profile
+        [Object]  $Execution
+        [Object] $Connection
+        [Object] $Credential
+        [Object]       $Dsrm
+        [Object]    $Console
+        FEDCPromoController()
+        {
             
-            # [Button] Sysvol path (Event handler)
-            $Ctrl.Xaml.IO.SysvolBrowse.Add_Click(
-            {
-                $Ctrl.Browse("SysvolPath")
-            })
+        }
+        FEDCPromoController([UInt32]$Mode)
+        {
+            $This.SetMode($Mode)
+            $This.Initialize()
 
-            # [Button] Log path (Event handler)
-            $Ctrl.Xaml.IO.LogBrowse.Add_Click(
-            {
-                $Ctrl.Browse("LogPath")
-            })
+            $This.Prime()
+            $This.Reload()
+        }
+        FEDCPromoController([UInt32]$Mode, [string]$Path)
+        {
+            $Ctrl = $This
 
-            # // =========
-            # // | Names |
-            # // =========
+            Get-Process ServerManager -EA 0 | Stop-Process -EA 0
 
-            # [TextBox] ParentDomainName (Text changed event handler)
-            $Ctrl.Xaml.IO.ParentDomainName.Add_TextChanged(
+            if (![System.IO.File]::Exists($Path) -or [System.IO.Path]::GetExtension($Path) -ine ".bin")
             {
-                $Ctrl.Check("ParentDomainName")
-            })
+                Throw "Invalid path"
+            }
 
-            # [TextBox] ParentDomainName (Got focus event handler)
-            $Ctrl.Xaml.IO.ParentDomainName.Add_GotFocus(
+            $Ctrl.SetMode($Mode)
+            $Ctrl.Initialize()
+            $Ctrl.Prime()
+
+            $Ctrl.Xaml    = $Ctrl.New("Xaml")
+            $Ctrl.Profile = $Ctrl.New("Profile")
+            $Ctrl.Profile.AssignIcon($Ctrl.Module)
+            $Ctrl.Execution = $Ctrl.New("Execution")
+
+            $Ctrl.StageXaml()
+
+            $IO = [InputObjectController]::New()
+            $IO.Load($Ctrl, $Path)
+
+            $Ctrl.Initial("Features")
+            $Ctrl.Initial("Dsrm")
+            $Ctrl.Initial("Credential")
+
+            ForEach ($Item in $Ctrl.Profile.Item | ? State)
             {
-                If ($Ctrl.Xaml.IO.ParentDomainName.Text -eq $Ctrl.DefaultText("ParentDomainName"))
+                If ($Item.Slot -in "Path", "Name")
                 {
-                    $Ctrl.ToggleStaging()
-                    $Ctrl.Get("ParentDomainName").SetValue("")
-                    $Ctrl.ToggleStaging()
+                    $Ctrl.Profile.Check($Item.DisplayName)
                 }
-            })
+            }
 
-            # [TextBox] ParentDomainName (Lost focus event handler)
-            $Ctrl.Xaml.IO.ParentDomainName.Add_LostFocus(
+            $Ctrl.CheckPassword("Dsrm")
+            $Ctrl.CheckConfirm("Dsrm")
+            $Ctrl.Profile.Total()
+
+            $Ctrl.Xaml.IO.Show()
+
+            For ($I = 0; $I -lt $Ctrl.Xaml.IO.Main.Items.Count; $I++)
             {
-                If ($Ctrl.Xaml.IO.ParentDomainName.Text -eq "")
-                {
-                    $Ctrl.ToggleStaging()
-                    $Ctrl.Get("ParentDomainName").SetValue($Ctrl.DefaultText("ParentDomainName"))
-                    $Ctrl.ToggleStaging()
-                }
-            })
+                $Ctrl.Xaml.IO.Main.SelectedIndex = $I
+                $Ctrl.Xaml.IO.Dispatcher.Invoke([Action]{}, [System.Windows.Threading.DispatcherPriority]::Background)
+                
+                Start-Sleep -Seconds 2
+            }
+
+            $Ctrl.Test = $False
+            $Ctrl.Execute()
+        }
+        SetMode([UInt32]$Mode)
+        {
+            $This.Mode = $Mode
+        }
+        [Void] Initialize()
+        {
+            $This.Module   = Get-FEModule -Mode $This.Mode
+            $This.Console  = $This.Module.Console
+        }
+        [Void] Update([Int32]$State, [String]$Status)
+        {
+            $This.Module.Update($State, $Status)
+        }
+        [Void] Write([Int32]$State, [String]$Status)
+        {
+            $xMode            = $This.Module.Mode
             
-            # [TextBox] DomainName (Text changed event handler)
-            $Ctrl.Xaml.IO.DomainName.Add_TextChanged(
-            {
-                $Ctrl.Check("DomainName")
-            })
+            $This.Module.Mode = 1
+            $This.Module.Update($State, $Status)
+            $This.Module.Mode = $xMode
 
-            # [TextBox] DomainName (Got focus event handler)
-            $Ctrl.Xaml.IO.DomainName.Add_GotFocus(
+            $This.Module.Write($State, $Status)
+        }
+        [Void] Error([String]$Status)
+        {
+            $This.Update(-1, $Status)
+
+            $Last = $This.Console.Last().Status
+            Throw $Last
+        }
+        Refresh([String]$Name)
+        {
+            $Ctrl = $This
+
+            Switch ($Name)
             {
-                If ($Ctrl.Xaml.IO.DomainName.Text -eq $Ctrl.DefaultText("DomainName"))
+                System
                 {
-                    $Ctrl.ToggleStaging()
-                    $Ctrl.Get("DomainName").SetValue("")
-                    $Ctrl.ToggleStaging()
-                }
-            })
+                    $Ctrl.Update(0, "Refreshing [~] FEDCPromo => System")
 
-            # [TextBox] DomainName (Lost focus event handler)
-            $Ctrl.Xaml.IO.DomainName.Add_LostFocus(
-            {
-                If ($Ctrl.Xaml.IO.DomainName.Text -eq "")
+                    $Ctrl.System   = Get-FESystem -Mode 0 -Level 2
+                    $Ctrl.Caption  = $Ctrl.System.OperatingSystem.Caption
+                    $Ctrl.Server   = Switch -Regex ($Ctrl.Caption)
+                    {
+                        "(2000)"        { 0 } "(2003)"        { 1 } "(2008 (?!R2))" { 2 } 
+                        "(2008 R2)"     { 3 } "(2012 (?!R2))" { 4 } "(2012 R2)"     { 5 } 
+                        "(2016)"        { 6 } "(2019)"        { 7 } "(2022)"        { 8 }
+                        "(2025)"        { 9 }
+                    }
+
+                    If ($Ctrl.Server -le 3)
+                    {
+                        $Ctrl.Write(6, "Warning [!] <$($Ctrl.Caption)> may not be supported")
+                    }
+                }
+                Network
                 {
-                    $Ctrl.ToggleStaging()
-                    $Ctrl.Get("DomainName").SetValue($Ctrl.DefaultText("DomainName"))
-                    $Ctrl.ToggleStaging()
-                }
-            })
-            
-            # [TextBox] NewDomainName (Event handler)
-            $Ctrl.Xaml.IO.NewDomainName.Add_TextChanged(
-            {
-                $Ctrl.Check("NewDomainName")
-            })
+                    $Ctrl.Update(0, "Refreshing [~] FEDCPromo => Network")
 
-            # [TextBox] NewDomainName (Got focus event handler)
-            $Ctrl.Xaml.IO.NewDomainName.Add_GotFocus(
-            {
-                If ($Ctrl.Xaml.IO.NewDomainName.Text -eq $Ctrl.DefaultText("NewDomainName"))
+                    If (!$Ctrl.Network)
+                    {
+                        $Ctrl.Network = [NetworkControllerMaster]::New(7)   
+                    }
+
+                    $Ctrl.Network.Refresh()
+                    
+                    $Check         = @($Ctrl.Network.Compartment.Output | ? Connected)
+                    
+                    If ($Check.Count -eq 0)
+                    {
+                        $Ctrl.Write(1, "Exception [!] No network detected")
+                    }
+                    Else
+                    {
+                        $Dhcp = @($Check | ? AddressFamily -eq 4 | ? Dhcp)
+
+                        If ($Dhcp.Count -gt 0)
+                        {
+                            $Ctrl.Write(6, "Warning [!] Static IP Address not set")
+                        }
+                    }
+
+                    $Ctrl.LocateDomainControllers()
+                }
+                Feature
                 {
-                    $Ctrl.ToggleStaging()
-                    $Ctrl.Get("NewDomainName").SetValue("")
-                    $Ctrl.ToggleStaging()
-                }
-            })
+                    $Ctrl.Update(0, "Priming [~] FEDCPromo => Feature")
 
-            # [TextBox] NewDomainName (Lost focus event handler)
-            $Ctrl.Xaml.IO.NewDomainName.Add_LostFocus(
-            {
-                If ($Ctrl.Xaml.IO.NewDomainName.Text -eq "")
+                    If (!$Ctrl.Feature)
+                    {
+                        $Ctrl.Feature = [FeatureController]::New()
+                    }
+
+                    $Ctrl.Feature.Refresh()
+
+                    If ($Ctrl.System.ComputerSystem.Model -match "Virtual")
+                    {
+                        $Ctrl.Write(1, "Detected [!] Virtual machine, disabling Veridian features")
+
+                        ForEach ($Item in $Ctrl.Feature.Output | ? Type -eq Veridian)
+                        {
+                            $Item.Enable  = 0
+                            $Item.Install = 0
+                        }
+                    }
+                }
+                Connection
                 {
-                    $Ctrl.ToggleStaging()
-                    $Ctrl.Get("NewDomainName").SetValue($Ctrl.DefaultText("NewDomainName"))
-                    $Ctrl.ToggleStaging()
+                    $Ctrl.Connection = [ConnectionManager]::New()
                 }
-            })
-            
-            # [TextBox] DomainNetBiosName (Event handler)
-            $Ctrl.Xaml.IO.DomainNetBIOSName.Add_TextChanged(
-            {
-                $Ctrl.Check("DomainNetBiosName")
-            })
-
-            # [TextBox] DomainNetBiosName (Got focus event handler)
-            $Ctrl.Xaml.IO.DomainNetBiosName.Add_GotFocus(
-            {
-                If ($Ctrl.Xaml.IO.DomainNetBiosName.Text -eq $Ctrl.DefaultText("DomainNetBiosName"))
+                Dsrm
                 {
-                    $Ctrl.ToggleStaging()
-                    $Ctrl.Get("DomainNetBiosName").SetValue("")
-                    $Ctrl.ToggleStaging()
+                    $Ctrl.Dsrm       = [CredentialObject]::New("Dsrm")
                 }
-            })
-
-            # [TextBox] DomainNetBiosName (Lost focus event handler)
-            $Ctrl.Xaml.IO.DomainNetBiosName.Add_LostFocus(
-            {
-                If ($Ctrl.Xaml.IO.DomainNetBiosName.Text -eq "")
+                Credential
                 {
-                    $Ctrl.ToggleStaging()
-                    $Ctrl.Get("DomainNetBiosName").SetValue($Ctrl.DefaultText("DomainNetBiosName"))
-                    $Ctrl.ToggleStaging()
+                    $Ctrl.Credential = [CredentialObject]::New("Credential")
                 }
-            })
-        
-            # [TextBox] NewDomainNetBiosName (Event handler)
-            $Ctrl.Xaml.IO.NewDomainNetBiosName.Add_TextChanged(
+            }
+        }
+        Prime()
+        {
+            $Ctrl = $This
+
+            $Ctrl.Refresh("Dsrm")
+            $Ctrl.Refresh("Credential")
+            $Ctrl.Refresh("Connection")
+            $Ctrl.Refresh("System")
+            $Ctrl.Refresh("Network")
+            $Ctrl.Refresh("Feature")
+        }
+        Reload()
+        {
+            $Ctrl = $This
+
+            $Ctrl.Update(0, "Staging [~] [FightingEntropy(π)]://Domain Controller Provisioning")
+
+            If ($This.Xaml)
             {
-                $Ctrl.Check("NewDomainNetBiosName")
-            })
+                Try { $This.Xaml.IO.Close() } Catch { $This.Update(-1, "Exception [!] Closing Xaml") }
+            }
 
-            # [TextBox] NewDomainNetBiosName (Got focus event handler)
-            $Ctrl.Xaml.IO.NewDomainNetBiosName.Add_GotFocus(
-            {
-                If ($Ctrl.Xaml.IO.NewDomainNetBiosName.Text -eq $Ctrl.DefaultText("NewDomainNetBiosName"))
-                {
-                    $Ctrl.ToggleStaging()
-                    $Ctrl.Get("NewDomainNetBiosName").SetValue("")
-                    $Ctrl.ToggleStaging()
-                }
-            })
+            $Ctrl.Xaml       = $Ctrl.New("Xaml")
+            $Ctrl.Profile    = $Ctrl.New("Profile")
+            $Ctrl.Profile.AssignIcon($Ctrl.Module)
 
-            # [TextBox] NewDomainNetBiosName (Lost focus event handler)
-            $Ctrl.Xaml.IO.NewDomainNetBiosName.Add_LostFocus(
-            {
-                If ($Ctrl.Xaml.IO.NewDomainNetBiosName.Text -eq "")
-                {
-                    $Ctrl.ToggleStaging()
-                    $Ctrl.Get("NewDomainNetBiosName").SetValue($Ctrl.DefaultText("NewDomainNetBiosName"))
-                    $Ctrl.ToggleStaging()
-                }
-            })
+            $Ctrl.Execution  = $Ctrl.New("Execution")
 
-            # // ==============
-            # // | Credential |
-            # // ==============
+            $Ctrl.StageXaml()
 
+            $Ctrl.Update(0,"Staged [+] [FightingEntropy(π)]://Domain Controller Provisioning")
 
-            # [TextBox] Dsrm Password (Event handler)
-            $Ctrl.Xaml.IO.SafeModeAdministratorPassword.Add_PasswordChanged(
-            {
-                $Ctrl.CheckPassword()
-            })
-            
-            # [TextBox] Dsrm Confirm (Event handler)
-            $Ctrl.Xaml.IO.Confirm.Add_PasswordChanged(
-            {
-                $Ctrl.CheckPassword()
-            })
-
-            # // ==========
-            # // | Bottom |
-            # // ==========
-            
-            # [Button] Start (Event handler)
-            $Ctrl.Xaml.IO.Start.Add_Click(
-            {
-                $Ctrl.Test = 0
-                $Ctrl.Complete()
-                $Ctrl.Xaml.IO.DialogResult = 1
-            })
-
-            # [Button] Test (Event handler)
-            $Ctrl.Xaml.IO.Test.Add_Click(
-            {
-                $Ctrl.Test = 1
-                $Ctrl.Complete()
-                $Ctrl.Xaml.IO.DialogResult = 1
-            })
-
-            # [Button] Save (Event handler)
-            $Ctrl.Xaml.IO.Save.Add_Click(
-            {
-                $Ctrl.Save()
-            })
-
-            $Ctrl.Xaml.IO.Load.Add_Click(
-            {
-                $Item              = New-Object System.Windows.Forms.FolderBrowserDialog
-                $Item.SelectedPath = "{0}\{1}\{2}" -f $Ctrl.ProgramData(), "Secure Digits Plus LLC", "FEDCPromo"
-                $Item.ShowDialog()
-
-                If ($Item.SelectedPath)
-                {
-                    $Ctrl.SetInputObject($Item.SelectedPath)
-                }
-            })
-
-            $Ctrl.SetForestMode($Ctrl.Server)
-            $Ctrl.SetDomainMode($Ctrl.Server)
-
-            $Ctrl.Xaml.Get("CommandSlot").SelectedIndex = 0
-
-            $This.Update(1,"[+] Staged  : Xaml")
+            $Ctrl.Xaml.Invoke()
+        }
+        [String] Label([String]$Status)
+        {
+            Return "[~] [FightingEntropy($([Char]960))] $Status"
         }
         DumpConsole()
         {
@@ -3070,547 +3887,1557 @@ Function Get-FEDCPromo
             $Value    = $This.Console.Output | % ToString
             [System.IO.File]::WriteAllLines($FileName,$Value)
         }
-        [Object] RestartScript()
+        [Object] New([String]$Name)
         {
-            $Item = "{0}\Secure Digits Plus LLC\FEDCPromo\{1}"
-
-            Return $Item -f $This.ProgramData(), $This.Console.Start.Time.ToString("yyyyMMdd")
-        }
-        [Object] ScheduledTaskAction()
-        {
-            $Argument = "-NoExit -ExecutionPolicy Bypass -Command `"Get-FEDCPromo -Mode 1 -InputPath '{0}'`"" -f $This.RestartScript()
-            $Com      = New-Object -ComObject WScript.Shell
-            $Object   = $Com.CreateShortcut("$Env:Public\Desktop\FEDCPromo.lnk")
-
-            $Object.TargetPath   = "PowerShell"
-            $Object.Arguments    = $Argument
-            $Object.Description  = $This.Description
-            $Object.IconLocation = $This.Module._Graphic("icon.ico").Fullname
-            $Object.Save()
-
-            Return New-ScheduledTaskAction -Execute PowerShell -Argument $Argument
-        }
-        [Object] ScheduledTaskTrigger()
-        {
-            Return New-ScheduledTaskTrigger -AtLogon
-        }
-        [Void] RegisterScheduledTask()
-        {
-            $Splat = @{ 
-
-                Action      = $This.ScheduledTaskAction()
-                Trigger     = $This.ScheduledTaskTrigger()
-                TaskName    = "FEDCPromo"
-                RunLevel    = "Highest"
-                Description = "Restart, then promote the system"
+            $Item = Switch ($Name)
+            {
+                Module     { Get-FEModule -Mode 1                 }
+                System     { Get-FESystem -Mode 0 -Level 2        }
+                Network    { [NetworkControllerMaster]::New(7)    }
+                Feature    { [FeatureController]::New()           }
+                Xaml       { [XamlWindow][FEDCPromoXaml]::Content }
+                Profile    { [ProfileController]::New($This.Xaml) }
+                Execution  { [ExecutionController]::New()         }
             }
 
-            Register-ScheduledTask @Splat | Out-Null
-        }
-        [String] ExportFileName([String]$Type)
-        {
-            $Item = Switch ($Type)
+            Switch ([UInt32]!!$Item)
             {
-                Slot        {        "Slot.txt" }
-                Profile     {     "Profile.txt" }
-                Credential  {  "Credential.txt" }
-                Dsrm        {        "Dsrm.txt" }
+                0 { $This.Update(-1, "Exception [!] Component => $Name") }
+                1 { $This.Update( 1, "Created [+] Component => $Name") }
             }
 
             Return $Item
         }
-        ExportFile([String]$Type,[Object]$Object)
+        [String] ProgramData()
         {
-            $FileName = $This.ExportFileName($Type)
-            $Path     = "{0}\{1}" -f $This.OutputFolder(), $Filename
+            Return [Environment]::GetEnvironmentVariable("ProgramData")
+        }
+        [String] MachineName()
+        {
+            Return [Environment]::MachineName
+        }
+        [String] SystemRoot()
+        {
+            Return [Environment]::GetEnvironmentVariable("SystemRoot")
+        }
+        [UInt32] TestPath([String]$Path)
+        {
+            Return [System.IO.Directory]::Exists($Path)
+        }
+        [String] OutputFolder()
+        {
+            return $This.ProgramData(), "Secure Digits Plus LLC", "FEDCPromo" -join "\"
+        }
+        [String] InsertLine([String]$Char)
+        {
+            Return "$($Char[0])" | % { $_.PadRight(80, $_) }
+        }
+        SetServer([UInt32]$Index)
+        {
+            $This.Profile.SetServer($Index)
+        }
+        SetForestMode([UInt32]$Index)
+        {
+            $This.Profile.SetForestMode($Index)
+        }
+        SetDomainMode([UInt32]$Index)
+        {
+            $This.Profile.SetDomainMode($Index)
+        }
+        SetDomainType([UInt32]$Index)
+        {
+            $This.Profile.SetDomainType($Index)
+        }
+        SetProfile([UInt32]$Index)
+        {
+            $Ctrl = $This
+
+            $Ctrl.Profile.SetProfile($Index)
+            $Ctrl.Initial("Dsrm")
+            $Ctrl.Initial("Credential")
+            $Ctrl.Profile.Total()
+        }
+        ToggleStaging()
+        {
+            $This.Profile.ToggleStaging()
+        }
+        Total()
+        {
+            $This.Execution.Clear("Summary")
             
-            Switch -Regex ($Type)
+            ForEach ($Item in $This.Profile.Item | ? State | ? Property -match "(Text|Password)")
             {
-                ^Profile$
-                {
-                    [System.IO.File]::WriteAllLines($Path,($Object | ConvertTo-Json))
-                }
-                "(^Credential$|^Dsrm$)"
-                {
-                    $Object | Export-CliXml -Path $Path -Force
-                }
-                "(^Slot$)"
-                {
-                    [System.IO.File]::WriteAllLines($Path,$Object)
-                }
+                $This.Execution.Summary += $Item
             }
 
-            Switch ([UInt32][System.IO.File]::Exists($Path))
+            $This.Reset($This.Xaml.IO.Summary, $This.Execution.Summary)
+        }
+        [String] Icon([UInt32]$Type)
+        {
+            Return $This.Profile.Icon[$Type]
+        }
+        ValidateNetwork()
+        {
+            $Ctrl     = $This
+            $xItem    = $Ctrl.Xaml.IO.SystemNetwork.SelectedItem
+            $IPv4     = $Null -ne $xItem -and $xItem.AddressFamily -eq 4
+            $Static   = $Ctrl.Xaml.IO.NetworkType.SelectedIndex -eq 0
+            $xDhcp    = $Ctrl.Xaml.IO.NetworkType.SelectedIndex -eq 1
+
+            $Ctrl.Xaml.IO.NetworkText.IsEnabled         = $IPv4 -and $Static
+            $Ctrl.Xaml.IO.NetworkGatewayText.IsEnabled  = $IPv4 -and $Static
+            $Ctrl.Xaml.IO.NetworkDnsText.IsEnabled      = $IPv4
+            $Ctrl.Xaml.IO.NetworkType.IsEnabled         = $IPv4
+            $Ctrl.Xaml.IO.NetworkAssign.IsEnabled       = $False
+
+            If (!$IPv4)
             {
-                0 { $This.Update(-1,"[!] $Type : [$Path]") }
-                1 { $This.Update( 1,"[+] $Type : [$Path]") }
+                $Ctrl.Xaml.IO.NetworkIcon.Source        = $Null
+                $Ctrl.Xaml.IO.NetworkGatewayIcon.Source = $Null
+                $Ctrl.Xaml.IO.NetworkDnsIcon.Source     = $Null
+                
+                Return
             }
+
+            $xNetwork = $Ctrl.Xaml.IO.NetworkText.Text.Trim()
+            $xGateway = $Ctrl.Xaml.IO.NetworkGatewayText.Text.Trim()
+            $xDns     = $Ctrl.Xaml.IO.NetworkDnsText.Text.Trim()
+
+            # // Valid
+            $V        = @{ 
+
+                NW    = $Ctrl.Profile.Validation.Network($xNetwork)
+                GW    = $Ctrl.Profile.Validation.IPv4($xGateway)
+                Dns   = $Ctrl.Profile.Validation.Dns($xDns)
+            }
+
+            # // Diff
+            $D        = @{
+
+                NW    = $xNetwork -ne $xItem.Loadout.Network
+                GW    = $xGateway -ne $xItem.Loadout.Gateway
+                Dns   = $xDns     -ne $xItem.Loadout.Dns
+                Dhcp  = $Ctrl.Xaml.IO.NetworkType.SelectedINdex -ne [Int32]$xItem.Dhcp
+            }
+
+            $Changed  = $D.Nw -or $D.GW -or $D.Dns -or $D.Dhcp
+
+            if ($Static)
+            {
+                $Ctrl.Xaml.IO.NetworkAssign.IsEnabled   = $Changed -and $V.NW -and $V.GW -and $V.Dns
+            }
+            ElseIf ($xDhcp)
+            {
+                $Ctrl.Xaml.IO.NetworkAssign.IsEnabled   = $Changed -and $V.Dns
+            }
+
+            If ($Static)
+            {
+                $Ctrl.Xaml.IO.NetworkIcon.Source        = $Ctrl.Icon([UInt32]$V.NW)
+                $Ctrl.Xaml.IO.NetworkGatewayIcon.Source = $Ctrl.Icon([UInt32]$V.GW)
+            }
+            Else
+            {
+                $Ctrl.Xaml.IO.NetworkIcon.Source        = $Null
+                $Ctrl.Xaml.IO.NetworkGatewayIcon.Source = $Null
+            }
+
+            $Ctrl.Xaml.IO.NetworkDnsIcon.Source         = $Ctrl.Icon([UInt32]$V.Dns)
+        }
+        Validate_Name([String]$Name)
+        {
+            $Item       = $This.Profile.Get($Name)
+
+            $Item.Value = $Item.Control.Text
+
+            If ($Item.State -eq 1)
+            {
+                $This.Profile.Check($Name)
+                $This.Profile.Total()
+            }
+        }
+        GotFocus_Name([String]$Name)
+        {
+            $Item = $This.Profile.Get($Name)
+
+            If ($Item -and $Item.State -eq 1)
+            {
+                If ($Item.Control.Text -eq $This.Profile.DefaultText($Name))
+                {
+                    $Item.SetValue("")
+                }
+            }
+        }
+        LostFocus_Name([String]$Name)
+        {
+            $Item = $This.Profile.Get($Name)
+
+            If ($Item -and $Item.State -eq 1)
+            {
+                If ($Item.Control.Text -eq "")
+                {
+                    $Item.SetValue($This.Profile.DefaultText($Name))
+                }
+            }
+        }
+        CheckPassword([string]$Type)
+        {
+            Switch ($Type)
+            {
+                Dsrm
+                {
+                    $Pass         = $This.Profile.Get("SafeModeAdministratorPassword")
+                    $Pass.Value   = $Pass.Control.Password
+
+                    $Pass.Check   = [UInt32]($Pass.Value -match $This.Profile.Validation.Password())
+                    $Pass.Reason  = @("[!] 10 chars: (1+) Upper/Lower/Special/Numeric","[+] Passed")[[Int32]$Pass.Check]
+
+                    $Icon         = $This.Xaml.IO.DsrmPasswordIcon
+                    $Icon.Source  = $This.Icon($Pass.Check)
+                    $Icon.Tooltip = $Pass.Reason
+                }
+                Credential
+                {
+                    $Pass         = $This.Xaml.IO.ConnectionPasswordText
+                    $Valid        = [UInt32]($Pass.Password.Length -gt 0)
+
+                    $Reason       = @("[!] Password required", "[+] Passed")[[Int32]$Valid]
+
+                    $Icon         = $This.Xaml.IO.ConnectionPasswordIcon
+                    $Icon.Source  = $This.Icon($Valid)
+                    $Icon.Tooltip = $Reason
+                }
+            }
+        }
+        CheckConfirm([string]$Type)
+        {
+            Switch ($Type)
+            {
+                Dsrm
+                {
+                    $Pass         = $This.Profile.Get("SafeModeAdministratorPassword")
+                    $Pass.Value   = $Pass.Control.Password
+
+                    $Conf         = $This.Profile.Get("Confirm")
+                    $Conf.Value   = $Conf.Control.Password
+
+                    $Pw           = $Pass.Check -eq 1
+                    $Co           = $Conf.Value.Length -gt 0
+                    $Mx           = $Pass.Control.Password -ceq $Conf.Control.Password
+
+                    $Conf.Check   = [UInt32]($Pw -and $Co -and $Mx)
+                    $Conf.Reason  = @("[!] Confirmation mismatch","[+] Passed")[[Int32]$Conf.Check]
+
+                    $Icon         = $This.Xaml.IO.DsrmConfirmIcon
+                    $Icon.Source  = $This.Icon($Conf.Check)
+                    $Icon.Tooltip = $Conf.Reason
+                }
+                Credential
+                {
+                    $Pass         = $This.Xaml.IO.ConnectionPasswordText
+                    $Conf         = $This.Xaml.IO.ConnectionConfirmText
+
+                    $Pw           = $Pass.Password.Length -gt 0
+                    $Mx           = $Pass.Password -ceq $Conf.Password
+
+                    $Valid        = [UInt32]($Pw -and $Mx)
+
+                    $Reason       = @("[!] Confirmation mismatch","[+] Passed")[[Int32]$Valid]
+
+                    $Icon         = $This.Xaml.IO.ConnectionConfirmIcon
+                    $Icon.Source  = $This.Icon($Valid)
+                    $Icon.Tooltip = $Reason
+                }
+            }
+        }
+        CheckAssign([String]$Type)
+        {
+            Switch ($Type)
+            {
+                Dsrm
+                {
+                    $Pass    = $This.Profile.Get("SafeModeAdministratorPassword")
+                    $Conf    = $This.Profile.Get("Confirm")
+                    $Valid   = $Pass.Check -eq 1 -and $Conf.Check -eq 1
+                    $Changed = $True
+
+                    If ($This.Dsrm.Object)
+                    {
+                        $Changed = $Pass.Control.Password -cne $This.Dsrm.Object.Password
+                    }
+
+                    $This.Xaml.IO.DsrmAssign.IsEnabled = $Valid -and $Changed
+                }
+                Credential
+                {
+                    $User    = $This.Xaml.IO.ConnectionUsernameText.Text.Trim()
+                    $Pass    = $This.Xaml.IO.ConnectionPasswordText.Password
+                    $Conf    = $This.Xaml.IO.ConnectionConfirmText.Password
+                    $Mx      = $Pass -ceq $Conf
+                    $Px      = $Pass.Length -gt 0
+                    $Valid   = !!$User -and $Mx -and $Px
+                    $Changed = $True
+
+                    If ($This.Credential.Object)
+                    {
+                        $Changed = $User -cne $This.Credential.Username -or $Pass -cne $This.Credential.Object.Password
+                    }
+
+                    $This.Xaml.IO.ConnectionAssign.IsEnabled = $Valid -and $Changed
+                }
+            }
+        }
+        Reset([Object]$xSender, [Object]$Object)
+        {
+            $xSender.Items.Clear()
+
+            ForEach ($Item in $Object)
+            {
+                [Void]$xSender.Items.Add($Item)
+            }
+        }
+        Stage([string]$Name)
+        {
+            $Ctrl = $This
+
+            # $Ctrl.Update(0, "Staging [~] $Name") | Out-Null
+
+            Switch ($Name)
+            {
+                Command
+                {
+                    $Ctrl.Xaml.IO.CommandSlot.Add_SelectionChanged(
+                    {
+                        $Index = $Ctrl.Xaml.IO.CommandSlot.SelectedIndex
+
+                        If ($Index -ge 0 -and !$Ctrl.Profile.Staging)
+                        {
+                            $Ctrl.SetProfile($Index)
+                        }
+                    })
+                }
+                System
+                {
+                    $Ctrl.Xaml.IO.SystemNameText.Add_TextChanged(
+                    {
+                        $Name   = $Ctrl.Xaml.IO.SystemNameText.Text.Trim()
+                        $Icon   = $Ctrl.Xaml.IO.SystemNameIcon
+                        $Button = $Ctrl.Xaml.IO.SystemNameAssign
+
+                        If ($Name -eq $Env:ComputerName)
+                        {
+                            $Icon.Source      = $Null
+                            $Icon.ToolTip     = $Null
+                            $Button.IsEnabled = $False
+                        }
+                        Else
+                        {
+                            $Valid            = $Ctrl.Profile.Validation.Hostname($Name)
+
+                            $Icon.Source      = $Ctrl.Icon($Valid)
+                            $Icon.ToolTip     = @("[!] Invalid hostname", "[+] Valid hostname")[$Valid]
+
+                            $Button.IsEnabled = $Valid
+                        }
+                    })
+
+                    $Ctrl.Xaml.IO.SystemNameAssign.Add_Click(
+                    {
+                        $Name    = $Ctrl.Xaml.IO.SystemNameText.Text.Trim()
+
+                        If ($Ctrl.Profile.Validation.Hostname($Name) -and $Name -ne $Env:ComputerName)
+                        {
+                            $Caption = "Rename Computer?"
+                            $Message = "Are you sure you want to change the name of the system to: `n$Name"
+
+                            $Select  = [System.Windows.MessageBox]::Show($Message, $Caption, [System.Windows.MessageBoxButton]::YesNo)
+
+                            If ($Select -eq "Yes")
+                            {
+                                Try
+                                {
+                                    Rename-Computer -NewName $Name -Force -EA 1
+
+                                    $Ctrl.Update(1, "Renamed [+] Computer => $Name, restarting...")
+
+                                    Restart-Computer -EA 1
+                                }
+                                Catch
+                                {
+                                    $Ctrl.Update(-1, "Exception [!] Renaming computer => $($_.Exception.Message)")
+                                }
+                            }
+                        }
+                    })
+
+                    $Ctrl.Xaml.IO.SystemNetwork.Add_SelectionChanged(
+                    {
+                        $Index = $Ctrl.Xaml.IO.SystemNetwork.SelectedIndex
+
+                        If ($Index -ge 0)
+                        {
+                            $Item = $Ctrl.Xaml.IO.SystemNetwork.SelectedItem
+
+                            $Ctrl.Xaml.IO.NetworkText.Text          = $Item.Loadout.Network
+                            $Ctrl.Xaml.IO.NetworkGatewayText.Text   = $Item.Loadout.Gateway
+                            $Ctrl.Xaml.IO.NetworkDnsText.Text       = $Item.Loadout.Dns
+                            $Ctrl.Xaml.IO.NetworkType.SelectedIndex = $Item.Dhcp
+                            $Ctrl.Xaml.IO.NetworkAssign.IsEnabled   = $False
+                        }
+                        Else
+                        {
+                            $Ctrl.Xaml.IO.NetworkText.Text          = ""
+                            $Ctrl.Xaml.IO.NetworkGatewayText.Text   = ""
+                            $Ctrl.Xaml.IO.NetworkDnsText.Text       = ""
+                            $Ctrl.Xaml.IO.NetworkType.SelectedIndex = 2
+
+                            $Ctrl.Xaml.IO.NetworkIcon.Source        = $Null
+                            $Ctrl.Xaml.IO.NetworkGatewayIcon.Source = $Null
+                            $Ctrl.Xaml.IO.NetworkDnsIcon.Source     = $Null
+
+                            $Ctrl.Xaml.IO.NetworkAssign.IsEnabled   = $False
+                        }
+
+                        $Ctrl.ValidateNetwork()
+                    })
+
+                    $Ctrl.Xaml.IO.NetworkText.Add_TextChanged(
+                    {
+                        $Ctrl.ValidateNetwork()
+                    })
+
+                    $Ctrl.Xaml.IO.NetworkGatewayText.Add_TextChanged(
+                    {
+                        $Ctrl.ValidateNetwork()
+                    })
+
+                    $Ctrl.Xaml.IO.NetworkDnsText.Add_TextChanged(
+                    {
+                        $Ctrl.ValidateNetwork()
+                    })
+
+                    $Ctrl.Xaml.IO.NetworkType.Add_SelectionChanged(
+                    {
+                        $Ctrl.ValidateNetwork()
+                    })
+
+                    $Ctrl.Xaml.IO.NetworkAssign.Add_Click(
+                    {
+
+                    })
+
+                    $Ctrl.Xaml.IO.NetworkRefresh.Add_Click(
+                    {
+                        $Ctrl.Xaml.IO.SystemNetwork.SelectedIndex = -1
+
+                        $Ctrl.Network.Refresh()
+
+                        $Ctrl.Reset($Ctrl.Xaml.IO.SystemNetwork, $Ctrl.Network.Compartment.Output)
+                    })
+                }
+                Features
+                {
+                    $Ctrl.Xaml.IO.FeatureRefresh.Add_Click(
+                    {
+                        $Ctrl.Feature.Refresh()
+
+                        $Ctrl.Reset($Ctrl.Xaml.IO.FeatureList, $Ctrl.Feature.Output)
+                    })
+                }
+                Mode
+                {
+                    $Ctrl.Xaml.IO.ModeForest.Add_SelectionChanged(
+                    {
+                        $Index = $Ctrl.Xaml.IO.ModeForest.SelectedIndex
+
+                        If ($Index -ge 0 -and !$Ctrl.Profile.Staging)
+                        {
+                            $Ctrl.SetForestMode($Index)
+
+                            $Ctrl.Reset($Ctrl.Xaml.IO.ModeForestExtension, $Ctrl.Profile.Current("ForestMode"))
+
+                            $Item        = $Ctrl.Profile.Get("ForestMode")
+                            $Item.Check  = 1
+                            $Item.Reason = "[+] Passed"
+                        }
+                    })
+
+                    $Ctrl.Xaml.IO.ModeDomain.Add_SelectionChanged(
+                    {
+                        $Index = $Ctrl.Xaml.IO.ModeDomain.SelectedIndex
+
+                        If ($Index -ge 0 -and !$Ctrl.Profile.Staging)
+                        {
+                            $Ctrl.SetDomainMode($Index)
+
+                            $Ctrl.Reset($Ctrl.Xaml.IO.ModeDomainExtension, $Ctrl.Profile.Current("DomainMode"))
+
+                            $Item        = $Ctrl.Profile.Get("DomainMode")
+                            $Item.Check  = 1
+                            $Item.Reason = "[+] Passed"
+                        }
+                    })
+                }
+                Dsrm
+                {
+                    $Ctrl.Xaml.IO.DsrmClear.Add_Click(
+                    {
+                        $Ctrl.Dsrm.Clear()
+
+                        $Ctrl.Xaml.IO.DsrmPasswordText.Clear()
+                        $Ctrl.Xaml.IO.DsrmConfirmText.Clear()
+
+                        ForEach ($Name in "SafeModeAdministratorPassword", "Confirm")
+                        {
+                            $Item = $Ctrl.Profile.Get($Name)
+
+                            $Item.Value = $Null
+                            $Item.Check = 0
+                            $Item.Reason = "[!] Unset"
+                        }
+
+                        $Ctrl.Xaml.IO.DsrmPasswordIcon.Source  = $Null
+                        $Ctrl.Xaml.IO.DsrmPasswordIcon.ToolTip = $Null
+
+                        $Ctrl.Xaml.IO.DsrmConfirmIcon.Source   = $Null
+                        $Ctrl.Xaml.IO.DsrmConfirmIcon.ToolTip  = $Null
+
+                        $Ctrl.Initial("Dsrm")
+                        $Ctrl.Total()
+                    })
+
+                    $Ctrl.Xaml.IO.DsrmPasswordText.Add_PasswordChanged(
+                    {
+                        $Ctrl.CheckPassword("Dsrm")
+                        $Ctrl.CheckAssign("Dsrm")
+                        $Ctrl.Total()
+                    })
+
+                    $Ctrl.Xaml.IO.DsrmConfirmText.Add_PasswordChanged(
+                    {
+                        $Ctrl.CheckConfirm("Dsrm")
+                        $Ctrl.CheckAssign("Dsrm")
+                        $Ctrl.Total()
+                    })
+
+                    $Ctrl.Xaml.IO.DsrmAssign.Add_Click(
+                    {
+                        $Pass = $Ctrl.Profile.Get("SafeModeAdministratorPassword")
+                        $Conf = $Ctrl.Profile.Get("Confirm")
+
+                        If ($Pass.Check -eq 1 -and $Conf.Check -eq 1)
+                        {
+                            $Ctrl.Dsrm.Assign("Administrator", $Ctrl.Xaml.IO.DsrmPasswordText.SecurePassword)
+
+                            $Ctrl.Initial("Dsrm")
+                            $Ctrl.CheckAssign("Dsrm")
+                            $Ctrl.Total()
+                        }
+                    })
+                }
+                Credential
+                {
+                    $Ctrl.Xaml.IO.ConnectionClear.Add_Click(
+                    {
+                        $Ctrl.Credential.Clear()
+
+                        $Item = $Ctrl.Connection.Current()
+
+                        If ($Item)
+                        {
+                            $Item.Credential = $Null
+                        }
+
+                        $Ctrl.Xaml.IO.ConnectionUsernameText.Clear()
+                        $Ctrl.Xaml.IO.ConnectionPasswordText.Clear()
+                        $Ctrl.Xaml.IO.ConnectionConfirmText.Clear()
+
+                        $Ctrl.Initial("Credential")
+                    })
+
+                    $Ctrl.Xaml.IO.ConnectionUsernameText.Add_TextChanged(
+                    {
+                        $Ctrl.CheckAssign("Credential")
+                    })
+
+                    $Ctrl.Xaml.IO.ConnectionPasswordText.Add_PasswordChanged(
+                    {
+                        $Ctrl.CheckPassword("Credential")
+                        $Ctrl.CheckAssign("Credential")
+                    })
+
+                    $Ctrl.Xaml.IO.ConnectionConfirmText.Add_PasswordChanged(
+                    {
+                        $Ctrl.CheckConfirm("Credential")
+                        $Ctrl.CheckAssign("Credential")
+                    })
+
+                    $Ctrl.Xaml.IO.ConnectionAssign.Add_Click(
+                    {
+                        $User = $Ctrl.Xaml.IO.ConnectionUsernameText.Text.Trim()
+                        $Pass = $Ctrl.Xaml.IO.ConnectionPasswordText.Password
+                        $Conf = $Ctrl.Xaml.IO.ConnectionConfirmText.Password
+
+                        If ($User -and $Pass -and $Pass -ceq $Conf)
+                        {
+                            $Ctrl.Credential.Assign($User, $Pass)
+                            $Ctrl.Initial("Credential")
+                            $Ctrl.CheckAssign("Credential")
+                        }
+                    })
+                }
+                Roles
+                {
+                    $Ctrl.Xaml.IO.RoleInstallDns.Add_IsEnabledChanged(
+                    {
+                        $Ctrl.Profile.Toggle("InstallDns")
+                    })
+
+                    $Ctrl.Xaml.IO.RoleCreateDnsDelegation.Add_IsEnabledChanged(
+                    {
+                        $Ctrl.Profile.Toggle("CreateDnsDelegation")
+                    })
+
+                    $Ctrl.Xaml.IO.RoleNoGlobalCatalog.Add_IsEnabledChanged(
+                    {
+                        $Ctrl.Profile.Toggle("NoGlobalCatalog")
+                    })
+
+                    $Ctrl.Xaml.IO.RoleCriticalReplicationOnly.Add_IsEnabledChanged(
+                    {
+                        $Ctrl.Profile.Toggle("CriticalReplicationOnly")
+                    })
+
+                    $Ctrl.Xaml.IO.PathDatabaseText.Add_TextChanged(
+                    {
+                        $Ctrl.Profile.Check("DatabasePath")
+                    })
+
+                    $Ctrl.Xaml.IO.PathDatabaseBrowse.Add_Click(
+                    {
+                        $Ctrl.Profile.Browse("DatabasePath")
+                    })
+
+                    $Ctrl.Xaml.IO.PathSysvolText.Add_TextChanged(
+                    {
+                        $Ctrl.Profile.Check("SysvolPath")
+                    })
+
+                    $Ctrl.Xaml.IO.PathSysvolBrowse.Add_Click(
+                    {
+                        $Ctrl.Profile.Browse("SysvolPath")
+                    })
+
+                    $Ctrl.Xaml.IO.PathLogText.Add_TextChanged(
+                    {
+                        $Ctrl.Profile.Check("LogPath")
+                    })
+
+                    $Ctrl.Xaml.IO.PathLogBrowse.Add_Click(
+                    {
+                        $Ctrl.Profile.Browse("LogPath")
+                    })
+                }
+                Names
+                {
+                    $Ctrl.Xaml.IO.NameParentDomainText.Add_TextChanged(
+                    {
+                        $Ctrl.Validate_Name("ParentDomainName")
+                    })
+
+                    $Ctrl.Xaml.IO.NameParentDomainText.Add_GotFocus(
+                    {
+                        $Ctrl.GotFocus_Name("ParentDomainName")
+                    })
+
+                    $Ctrl.Xaml.IO.NameParentDomainText.Add_LostFocus(
+                    {
+                        $Ctrl.LostFocus_Name("ParentDomainName")
+                    })
+
+                    $Ctrl.Xaml.IO.NameDomainText.Add_TextChanged(
+                    {
+                        $Ctrl.Validate_Name("DomainName")
+                    })
+
+                    $Ctrl.Xaml.IO.NameDomainText.Add_GotFocus(
+                    {
+                        $Ctrl.GotFocus_Name("DomainName")
+                    })
+
+                    $Ctrl.Xaml.IO.NameDomainText.Add_LostFocus(
+                    {
+                        $Ctrl.LostFocus_Name("DomainName")
+                    })
+
+                    $Ctrl.Xaml.IO.NameNewDomainText.Add_TextChanged(
+                    {
+                        $Ctrl.Validate_Name("NewDomainName")
+                    })
+
+                    $Ctrl.Xaml.IO.NameNewDomainText.Add_GotFocus(
+                    {
+                        $Ctrl.GotFocus_Name("NewDomainName")
+                    })
+
+                    $Ctrl.Xaml.IO.NameNewDomainText.Add_LostFocus(
+                    {
+                        $Ctrl.LostFocus_Name("NewDomainName")
+                    })
+
+                    $Ctrl.Xaml.IO.NameDomainNetBiosText.Add_TextChanged(
+                    {
+                        $Ctrl.Validate_Name("DomainNetBiosName")
+                    })
+
+                    $Ctrl.Xaml.IO.NameDomainNetBiosText.Add_GotFocus(
+                    {
+                        $Ctrl.GotFocus_Name("DomainNetBiosName")
+                    })
+
+                    $Ctrl.Xaml.IO.NameDomainNetBiosText.Add_LostFocus(
+                    {
+                        $Ctrl.LostFocus_Name("DomainNetBiosName")
+                    })
+
+                    $Ctrl.Xaml.IO.NameNewDomainNetBiosText.Add_TextChanged(
+                    {
+                        $Ctrl.Validate_Name("NewDomainNetBiosName")
+                    })
+
+                    $Ctrl.Xaml.IO.NameNewDomainNetBiosText.Add_GotFocus(
+                    {
+                        $Ctrl.GotFocus_Name("NewDomainNetBiosName")
+                    })
+
+                    $Ctrl.Xaml.IO.NameNewDomainNetBiosText.Add_LostFocus(
+                    {
+                        $Ctrl.LostFocus_Name("NewDomainNetBiosName")
+                    })
+                }
+                Connection
+                {
+                    $Ctrl.Xaml.IO.ConnectionList.Add_SelectionChanged(
+                    {
+                        If (!$Ctrl.Profile.Staging)
+                        {
+                            $Index = $Ctrl.Xaml.IO.ConnectionList.SelectedIndex
+
+                            If ($Index -ge 0)
+                            {
+                                $Ctrl.Connection.Select($Index)
+                                $Ctrl.Initial("Connection")
+                            }
+                        }
+                    })
+
+                    $Ctrl.Xaml.IO.ConnectionRefresh.Add_Click(
+                    {
+                        $Ctrl.RefreshDomainControllers()
+                    })
+
+                    $Ctrl.Xaml.IO.ConnectionPort.Add_TextChanged(
+                    {
+                        $Port = 0
+
+                        If ([UInt32]::TryParse($Ctrl.Xaml.IO.ConnectionPort.Text, [ref]$Port))
+                        {
+                            If ($Port -ge 1 -and $Port -le 65535)
+                            {
+                                $Ctrl.Connection.SetPort($Port)
+                            }
+                        }
+                    })
+
+                    $Ctrl.Xaml.IO.ConnectionConnect.Add_Click(
+                    {
+                        $Ctrl.Connect()
+                    })
+
+                    $Ctrl.Xaml.IO.ModeReplicationSourceDc.Add_SelectionChanged(
+                    {
+                        If ($Ctrl.Xaml.IO.ModeReplicationSourceDc.SelectedIndex -ge 0 -and !$Ctrl.Profile.Staging)
+                        {
+                            $Item        = $Ctrl.Profile.Get("ReplicationSourceDc")
+                            $Item.Value  = $Item.GetValue()
+
+                            $Item.Check  = 1
+                            $Item.Reason = "[+] Passed"
+
+                            $Ctrl.Total()
+                        }
+                    })
+
+                    $Ctrl.Xaml.IO.ModeSiteName.Add_SelectionChanged(
+                    {
+                        If ($Ctrl.Xaml.IO.ModeSiteName.SelectedIndex -ge 0 -and !$Ctrl.Profile.Staging)
+                        {
+                            $Item        = $Ctrl.Profile.Get("SiteName")
+                            $Item.Value  = $Item.GetValue()
+
+                            $Item.Check  = 1
+                            $Item.Reason = "[+] Passed"
+
+                            $Ctrl.Total()
+                        }
+                    })
+                }
+                Summary
+                {
+
+                }
+                Control
+                {
+                    $Ctrl.Xaml.IO.Start.Add_Click(
+                    {
+                        $Ctrl.Start()
+                    })
+
+                    $Ctrl.Xaml.IO.Test.Add_Click(
+                    {
+                        $Ctrl.Test()
+                    })
+
+                    $Ctrl.Xaml.IO.Save.Add_Click(
+                    {
+                        $Ctrl.Save()
+                    })
+
+                    $Ctrl.Xaml.IO.Load.Add_Click(
+                    {
+                        $Ctrl.Load()
+                    })
+                }
+            }
+        }
+        Initial([string]$Name)
+        {
+            $Ctrl = $This
+
+            # $Ctrl.Update(0, "Initial [~] $Name")
+
+            Switch ($Name)
+            {
+                Command
+                {
+                    $Ctrl.Reset($Ctrl.Xaml.IO.CommandSlot, $Ctrl.Profile.Command.Command.Output.Type)
+
+                    $Ctrl.SetProfile($Ctrl.Profile.Command.Slot)
+                }
+                System
+                {
+                    $Ctrl.Reset($Ctrl.Xaml.IO.SystemCaption, $Ctrl.System.OperatingSystem)
+                    $Ctrl.Reset($Ctrl.Xaml.IO.SystemExtension, $Ctrl.System.OperatingSystem)
+
+                    $Ctrl.Xaml.IO.SystemNameText.Text = $Env:ComputerName
+                    
+                    $Ctrl.Reset($Ctrl.Xaml.IO.SystemNetwork, $Ctrl.Network.Compartment.Output)
+                }
+                Features
+                {
+                    $Ctrl.Reset($Ctrl.Xaml.IO.FeatureList, $Ctrl.Feature.Output)
+                }
+                Mode
+                {
+                    $Ctrl.Reset($Ctrl.Xaml.IO.ModeForest, $Ctrl.Profile.Command.ForestMode.Output)
+                    $Ctrl.Reset($Ctrl.Xaml.IO.ModeDomain, $Ctrl.Profile.Command.DomainMode.Output)
+
+                    $Ctrl.SetServer($Ctrl.Server)
+                }
+                Dsrm
+                {
+                    $Object   = $Ctrl.Dsrm.Object
+                    $Assigned = $Null -ne $Object
+
+                    If ($Assigned)
+                    {
+                        $Password = $Object.Password
+
+                        $Ctrl.Xaml.IO.DsrmPasswordText.Password = $Password
+                        $Ctrl.Xaml.IO.DsrmConfirmText.Password  = $Password
+                    }
+
+                    $Ctrl.Xaml.IO.DsrmPasswordText.IsEnabled    = !$Assigned
+                    $Ctrl.Xaml.IO.DsrmConfirmText.IsEnabled     = !$Assigned
+
+                    $Ctrl.Xaml.IO.DsrmAssign.IsEnabled          = $False
+                    $Ctrl.Xaml.IO.DsrmClear.IsEnabled           = $Assigned
+                }
+                Credential
+                {
+                    $Object   = $Ctrl.Credential.Object
+                    $Assigned = $Null -ne $Object
+
+                    If ($Assigned)
+                    {
+                        $Ctrl.Xaml.IO.ConnectionUsernameText.Text     = $Object.Username
+                        $Ctrl.Xaml.IO.ConnectionPasswordText.Password = $Object.Password
+                        $Ctrl.Xaml.IO.ConnectionConfirmText.Password  = $Object.Password
+                    }
+
+                    $Ctrl.Xaml.IO.ConnectionUsernameText.IsEnabled    = !$Assigned
+                    $Ctrl.Xaml.IO.ConnectionPasswordText.IsEnabled    = !$Assigned
+                    $Ctrl.Xaml.IO.ConnectionConfirmText.IsEnabled     = !$Assigned
+
+                    $Ctrl.Xaml.IO.ConnectionAssign.IsEnabled          = $False
+                    $Ctrl.Xaml.IO.ConnectionClear.IsEnabled           = $Assigned
+                }
+                Roles
+                {
+                    $Ctrl.Reset($Ctrl.Xaml.IO.ModeReplicationSourceDc, $Null)
+                    $Ctrl.Reset($Ctrl.Xaml.IO.ModeSiteName, $Null)
+                }
+                Names
+                {
+
+                }
+                Connection
+                {
+                    $Ctrl.Profile.ToggleStaging()
+
+                    Try
+                    {
+                        $Item = $Ctrl.Connection.Current()
+
+                        $Ctrl.Reset($Ctrl.Xaml.IO.ConnectionList, $Ctrl.Connection.Dc)
+
+                        If ($Item)
+                        {
+                            $Ctrl.Xaml.IO.ConnectionList.SelectedIndex = $Ctrl.Connection.Selected
+                            $Ctrl.Xaml.IO.ConnectionAddress.Text       = @($Item.IpAddress;$Item.DnsName)[!!$Item.DnsName]
+
+                            If ($Item.Connected)
+                            {
+                                $Ctrl.Profile.AssignConnection($Item)
+
+                                $Slot = $Ctrl.Profile.Command.Slot
+                                $Prop = @("DomainName","ParentDomainName")[[UInt32]$Slot -in 1, 2]
+
+                                If ($Slot -ne 0)
+                                {
+                                    $Ctrl.Profile.Get($Prop).SetValue($Item.Domain)
+                                }
+
+                                $Ctrl.Reset($Ctrl.Xaml.IO.ModeSiteName, $Item.Sitename)
+
+                                $Ctrl.Reset($Ctrl.Xaml.IO.ModeReplicationSourceDc, @($Item.ReplicationDc) + @("<Any>"))
+
+                                $Ctrl.Xaml.IO.ModeSiteName.SelectedItem = $Item.Site
+                                $Ctrl.Xaml.IO.ModeReplicationSourceDc.SelectedIndex = 0
+                            }
+                        }
+                        Else
+                        {
+                            $Ctrl.Xaml.IO.ConnectionList.SelectedIndex = -1
+                            $Ctrl.Xaml.IO.ConnectionAddress.Clear()
+                        }
+                    }
+                    Finally
+                    {
+                        $Ctrl.Profile.ToggleStaging()
+                    }
+                }
+                Summary
+                {
+                    $Ctrl.Reset($Ctrl.Xaml.IO.Summary, $Ctrl.Execution.Summary)
+
+                    $Ctrl.Xaml.IO.Start.IsEnabled = 0 -notin $Ctrl.Execution.Summary.Check
+                    $Ctrl.Xaml.IO.Test.IsEnabled  = 0 -notin $Ctrl.Execution.Summary.Check
+                    $Ctrl.Xaml.IO.Save.IsEnabled  = 0 -notin $Ctrl.Execution.Summary.Check
+                }
+                Control
+                {
+                    $Ctrl.Profile.Total()
+                    $Ctrl.Xaml.IO.Load.IsEnabled = $true
+                }
+            }
+        }
+        StageXaml()
+        {
+            $Ctrl          = $This
+
+            $Ctrl.Stage("Command")
+            $Ctrl.Stage("System")
+            $Ctrl.Stage("Features")
+            $Ctrl.Stage("Mode")
+            $Ctrl.Stage("Dsrm")
+            $Ctrl.Stage("Credential")
+            $Ctrl.Stage("Roles")
+            $Ctrl.Stage("Names")
+            $Ctrl.Stage("Connection")
+            $Ctrl.Stage("Summary")
+            $Ctrl.Stage("Control")
+
+            $Ctrl.Initial("Command")
+            $Ctrl.Initial("System")
+            $Ctrl.Initial("Features")
+            $Ctrl.Initial("Mode")
+            $Ctrl.Initial("Dsrm")
+            $Ctrl.Initial("Credential")
+            $Ctrl.Initial("Roles")
+            $Ctrl.Initial("Names")
+            $Ctrl.Initial("Connection")
+            $Ctrl.Initial("Summary")
+            $Ctrl.Initial("Control")
+        }
+        LocateDomainControllers()
+        {
+            $This.Connection.Assign($This.Network.GetDomainControllers())
+        }
+        RefreshDomainControllers()
+        {
+            $This.Update(0,"[~] Refreshing domain controllers")
+
+            $This.Network.Refresh()
+
+            $This.LocateDomainControllers()
+
+            if ($This.Xaml)
+            {
+                $This.Initial("Connection")
+            }
+
+            $This.Update(1,"[+] Domain controllers found: $($This.Connection.Dc.Count)")
+        }
+        Connect()
+        {
+            $This.Update(0, "[~] Connecting to domain controller")
+
+            Try
+            {
+                $Address = $This.Xaml.IO.ConnectionAddress.Text.Trim()
+                $Item    = $This.Connection.Current()
+
+                If ($Address)
+                {
+                    $Match = $This.Connection.Dc | ? { $_.IpAddress -eq $Address -or $_.DnsName -eq $Address } | Select-Object -First 1
+
+                    If ($Match)
+                    {
+                        $This.Connection.Select($Match.Index)
+                        $Item = $This.Connection.Current()
+                    }
+                    Else
+                    {
+                        $Client = [System.Net.Sockets.TcpClient]::New()
+
+                        Try
+                        {
+                            $Task = $Client.ConnectAsync($Address, [Int32]$This.Connection.Port)
+
+                            If (!$Task.Wait(2000))
+                            {
+                                Throw "LDAP target is unreachable: $Address"
+                            }
+
+                            $Task.GetAwaiter().GetResult()
+                        }
+                        Finally
+                        {
+                            $Client.Dispose()
+                        }
+
+                        # Only resolve a reachable target.
+                        $H         = $This.Network.ResolveHost($Address)
+                        $Addresses = @($H.IpAddress, $H.DnsName) | ? { $_ }
+
+                        $Match = $This.Connection.Dc | ? { $_.IpAddress -in $Addresses -or $_.DnsName -in $Addresses } | Select-Object -First 1
+
+                        If ($Match)
+                        {
+                            $This.Connection.Select($Match.Index)
+                            $Item = $This.Connection.Current()
+                        }
+                        Else
+                        {
+                            $Item = [ConnectionItem]::New($This.Connection.Dc.Count, "Domain Controller", $H)
+
+                            $This.Connection.Dc += $Item
+                            $This.Connection.Select($Item.Index)
+                        }
+                    }
+                }
+
+                If (!$Item)
+                {
+                    Throw "No domain controller selected"
+                }
+
+                If (!$This.Credential.Object)
+                {
+                    Throw "No credentials assigned"
+                }
+
+                $Item.AssignCredential($This.Credential.ToPsCredential())
+
+                $This.Connection.Connect()
+
+                $This.Profile.AssignConnection($Item)
+
+                $This.Initial("Connection")
+
+                $This.Update(1, "[+] Connected to domain controller")
+            }
+            Catch
+            {
+                $This.Initial("Connection")
+
+                $This.Update(-1, "Connection failed: $($_.Exception.Message)")
+            }
+        }
+        Test()
+        {
+            $This.Test = $True
+            $This.Execute()
+        }
+        Start()
+        {
+            $This.Test = $False
+            $This.Execute()
         }
         Save()
         {
-            $This.ExportFile("Slot"       , $This.Control.Slot)
+            $Folder = $This.OutputFolder()
+            $Path   = "$Folder\{0}-{1}.bin" -f $This.Console.Start.Time.ToString("yyyy-MMdd"), $This.System.Snapshot.ComputerName
 
-            $Out  = @{ }
-            $Dsrm = $Null
-            ForEach ($Item in $This.Execution.Output.GetEnumerator())
+            if (!$This.TestPath($Folder))
             {
-                If ($Item.Name -notmatch "(Confirm|SafeModeAdministratorPassword)")
-                {
-                    $Out.Add($Item.Name,$Item.Value)
-                }
-
-                If ($Item.Name -eq "SafeModeAdministratorPassword")
-                {
-                    $Dsrm = [PSCredential]::New($Item.Name,$Item.Value)
-                }
+                [System.IO.Directory]::CreateDirectory($Folder) | Out-Null
             }
 
-            $This.ExportFile("Profile"    , $Out)
-            $This.ExportFile("Dsrm"       , $Dsrm)
+            $IO     = [InputObjectController]::New()
+            $IO.Save($This)
+            $IO.Export($Path)
+        }
+        Load()
+        {
+            $Dialog                  = New-Object System.Windows.Forms.OpenFileDialog
+            $Dialog.InitialDirectory = $This.OutputFolder()
+            $Dialog.Filter           = "FEDCPromo configuration (*.bin)|*.bin"
+            $Dialog.CheckFileExists  = $True
+            $Dialog.Multiselect      = $False
 
-            If ($This.Control.Slot -in 1..3)
+            Switch ($Dialog.ShowDialog())
             {
-                $This.ExportFile("Credential" , $This.Credential)
+                OK
+                {
+                    $IO = [InputObjectController]::New()
+                    $IO.Load($This, $Dialog.FileName)
+
+                    # Initialize restored controls
+                    $This.Initial("Features")
+                    $This.Initial("Dsrm")
+                    $This.Initial("Credential")
+
+                    # Validate restored paths and names
+                    ForEach ($Item in $This.Profile.Item | ? State)
+                    {
+                        If ($Item.Slot -in "Path", "Name")
+                        {
+                            $This.Profile.Check($Item.DisplayName)
+                        }
+                    }
+
+                    # Validate restored DSRM
+                    $This.CheckPassword("Dsrm")
+                    $This.CheckConfirm("Dsrm")
+
+                    # Refresh summary and button states
+                    $This.Profile.Total()
+                }
+                Default
+                {
+
+                }
             }
         }
-        Complete()
+        [Object] ScheduledTaskAction()
         {
-            $This.Update(0,"[~] Completing process")
-            $This.Execution.Clear("Output")
-
-            $Prop = $This.Profile.Output()
-
-            $Out  = @{ }
-            If ($This.Profile.Index -in 1,2)
+            $Script    = $This.OutputFolder(), "FEDCPromo-Launcher.ps1" -join "\"
+            $Date      = [DateTime]::Now.AddHours(-24)
+            $Config    = @(Get-ChildItem $This.OutputFolder() | ? Name -match '^\d{4}-\d{4}-.+\.bin$' | ? LastWriteTime -gt $Date)
+            $InputPath = $Null
+            
+            Switch ($Config.Count)
             {
-                $Out.Add("DomainType",$This.Control.DomainType.Current().Value)
-            }
-
-            ForEach ($Item in @($Prop.PSObject.Properties))
-            {
-                Switch -Regex ($Item.Name)
+                0 { Throw "Exception [!] Configuration not found" }
+                1 { $InputPath = $Config[0].Fullname              }
+                Default
                 {
-                    ^ForestMode$
-                    {
-                        If ($Item.Value -ge 6)
-                        {
-                            $Item.Value = "WinThreshold"
-                        }
-                    }
-                    ^DomainMode$
-                    {
-                        If ($Item.Value -ge 6)
-                        {
-                            $Item.Value = "WinThreshold"
-                        }
-                    }
-                    ^ReplicationSourceDc$
-                    {
-                        If ($Item.Value -match "\d+")
-                        {
-                            $Item.Value = $This.Get("ReplicationSourceDc").Control.Items[$Item.Value]
-                        }
-                    }
-                    ^Sitename$
-                    {
-                        If ($Item.Value -match "\d+")
-                        {
-                            $Item.Value = $This.Get("Sitename").Control.Items[$Item.Value]
-                        }
-                    }
-                }
-
-                Switch ($Item.Name)
-                {
-                    Default 
-                    { 
-                        $Out.Add($Item.Name,$Item.Value)
-                    }
-                    SafeModeAdministratorPassword
-                    {
-                        $Value = $Item.Value | ConvertTo-SecureString -AsPlainText -Force
-                        $Out.Add("SafeModeAdministratorPassword",$Value)
-                    }
+                    $InputPath = $Config | Sort-Object LastWriteTime -Descending | Select-Object -First 1 | % Fullname
                 }
             }
+            
+            $Argument = "-NoProfile -STA -ExecutionPolicy Bypass -File `"$Script`" -Mode 0 -InputPath `"$InputPath`""
 
-            $This.Execution.Output = $Out
+            $Splat = @{ 
+
+                Execute          = "PowerShell"
+                Argument         = $Argument
+                Id               = "FEDCPromo-Dev"
+                WorkingDirectory = $This.OutputFolder()
+            }
+
+            $Action = New-ScheduledTaskAction @Splat
+
+            If ($Action.Id -ne $Splat.Id)
+            {
+                $Action.Id = $Splat.Id
+            }
+            
+            Return $Action
         }
-        Features()
+        [Object] ScheduledTaskTrigger()
         {
-            $This.Update(0,$This.Label("FEDCPromo -> Feature installation"))
-            $This.Module.Write($This.Console.Last().Status)
+            Return New-ScheduledTaskTrigger -AtLogOn
+        }
+        [Void] RegisterScheduledTask()
+        {
+            $Task    = $This.GetScheduledTask()
+            $Action  = $This.ScheduledTaskAction()
+            $Trigger = $This.ScheduledTaskTrigger()
+
+            If (!$Task)
+            {
+                $Splat   = @{ 
+
+                    TaskName    = "FEDCPromo"
+                    Action      = $Action
+                    Trigger     = $Trigger
+                    RunLevel    = "Highest"
+                    Description = "[FightingEntropy($([char]960))]://Domain Controller Provisioning"
+                }
+
+                try
+                {
+                    Register-ScheduledTask @Splat -EA Stop | Out-Null
+
+                    $This.Update(1, "Registered [+] Task -> FEDCPromo")
+                }
+                catch
+                {
+                    $This.Write(1, "Failed [!] Task -> FEDCPromo: $($_.Exception.Message)")
+                    Throw
+                }
+            }
+            Else
+            {
+                $Existing = $Task.Actions | Select-Object -First 1
+
+                $F = @{ 
+                    
+                    Exe   = $Existing.Execute -ne $Action.Execute 
+                    Args  = $Existing.Arguments -ne $Action.Arguments
+                    Wd    = $Existing.WorkingDirectory -ne $Action.WorkingDirectory
+                    Id    = $Existing.Id -ne $Action.Id
+                    Count = @($Task.Triggers | ? { $_.CimClass.CimClassName -eq "MSFT_TaskLogonTrigger"}).Count -eq 0
+                }
+
+                $Changed = $F.Exe -or $F.Args -or $F.Wd -or $F.Id -or $F.Count
+
+                If ($Changed)
+                {
+                    Try
+                    {
+                        Set-ScheduledTask -TaskName FEDCPromo -Action $Action -Trigger $Trigger -EA Stop | Out-Null
+
+                        $This.Update(0, "Updated [~] Task -> FEDCPromo")
+                    }
+                    Catch
+                    {
+                        $This.Write(1, "Failed [!] Task -> FEDCPromo: $($_.Exception.Message)")
+                        Throw
+                    }
+                }
+            }
+        }
+        [Void] UnregisterScheduledTask()
+        {
+            If ($This.GetScheduledTask())
+            {
+                Try
+                {
+                    Unregister-ScheduledTask -TaskName FEDCPromo -Confirm:$False -EA Stop
+
+                    $This.Update(1, "Removed [+] Task -> FEDCPromo")
+                }
+                Catch
+                {
+                    $This.Write(1, "Failed [!] Task removal -> FEDCPromo: $($_.Exception.Message)")
+                    Throw
+                }
+            }
+        }
+        [Object] GetScheduledTask()
+        {
+            $Task = Get-ScheduledTask -TaskName FEDCPromo -EA SilentlyContinue
+
+            if ($Null -eq $Task)
+            {
+                return $Null
+            }
+
+            return $Task
+        }
+        [Object] InstallWindowsFeature([String]$Name, [bool]$Test = $true)
+        {
+            Return Install-WindowsFeature -Name $Name -IncludeAllSubfeature -IncludeManagementTools -WhatIf:$Test
+        }
+        [Bool] Features()
+        {
+            $This.Write(0, "Exfiltrating [~] FEDCPromo => Selected features")
 
             $This.Execution.Clear("Result")
 
-            $C = 1
-            $D = ([String]$This.Execution.Feature.Count).Length
+            $Count = $This.Execution.Feature.Count
+
+            If ($Count -eq 0)
+            {
+                Return $True
+            }
 
             ForEach ($Item in $This.Execution.Feature)
             {
-                $Status = "{0:p}" -f ($C/$This.Execution.Feature.Count)
-                $This.Update(0,"[~] ($Status) [$($Item.Name)]")
-                Switch ($This.Test)
+                $Status = "{0:p}" -f (($Item.Index + 1)/$Count)
+
+                $This.Update(0, "[~] ($Status) [$($Item.Name)]")
+
+                If ($This.Test)
                 {
-                    0
-                    {
-                        $This.Execution.Result += $This.InstallWindowsFeature($Item.Name)
-                        If ($? -eq $True)
-                        {
-                            $Item.State   = 1
-                            $Item.Enable  = 0
-                            $Item.Install = 0
-                        }
-                    }
-                    1
-                    {
-                        $This.Update(0,"[~] Install-WindowsFeature -Name $($Item.Name) -IncludeAllSubFeature -IncludeManagementTools")
-                    }
+                    $This.InstallWindowsFeature($Item.Name, $True)
+
+                    $This.Update(1, "[+] ($Status) [WhatIf: $($Item.Name)]")
                 }
-                    
-                $This.Update(1,"[+] ($Status) [$($Item.Name)]")
-                $C ++
+                Else
+                {
+                    $Result = $This.InstallWindowsFeature($Item.Name, $False)
+
+                    if ($Null -eq $Result -or !$Result.Success)
+                    {
+                        If ($Item.Name -eq "AD-Domain-Services")
+                        {
+                            $This.Error("Exception [!] Required feature AD-Domain-Services installation failed")
+                        }
+
+                        $This.Update(0, "Feature [!] '$($Item.Name)' not installed")
+                        Continue
+                    }
+
+                    $This.Execution.Result += $Result
+
+                    $Item.State   = $True
+                    $Item.Enable  = $False
+                    $Item.Install = $False
+                    $Item.Restart = $Result.RestartNeeded -eq "Yes"
+
+                    $This.Update(1, "[+] ($Status) [$($Item.Name)]")
+                }
             }
 
-            If (($This.Execution.Result | ? RestartNeeded -eq No).Count -gt 0)
+            $AnyRestarts = @($This.Execution.Result | ? RestartNeeded -eq Yes)
+
+            If (!$This.Test -and $AnyRestarts.Count -gt 0)
             {
-                $This.Update(0,"[!] Reboot required to proceed, writing progress to disk")
+                $This.Update(0, "[!] Reboot required to proceed, writing progress to disk")
 
                 $This.Save()
                 $This.RegisterScheduledTask()
 
-                $This.Update(0,$This.Label("Restarting [$($This.MachineName())]"))
-                $This.Module.Write($This.Console.Last().Status)
-                $X = 5
-                Do
-                {
-                    Start-Sleep 1
-                    $X --
-                }
-                Until ($X -eq 0)
-                Restart-Computer
+                $This.Write(0, "Restarting [~] $($This.MachineName())")
+
+                Start-Process -FilePath "shutdown.exe" -ArgumentList "/r /t 5" -WindowStyle Hidden
+
+                Return $False
             }
+
+            Return $True
         }
         Promote()
         {
-            Import-Module AddsDeployment -Verbose
-            $Splat = @{ SafeModeAdministratorPassword = $This.Execution.Output.SafeModeAdministratorPassword }
+            $This.Update(0, "Promoting [~] Domain Controller -> $($This.MachineName())")
             
-            # Remove the Confirm/SafeModeAdministratorPassword flags
-            ForEach ($Item in $This.Execution.Output.GetEnumerator())
+            Try
             {
-                Switch ($Item.Name)
-                {
-                    Default 
-                    { 
-                        $Splat.Add($Item.Name,$Item.Value)
-                    }
-                    Confirm
-                    {
-
-                    }
-                    SafeModeAdministratorPassword
-                    {
-
-                    }
-                }
+                Import-Module ADDSDeployment -ErrorAction Stop
+            }
+            Catch
+            {
+                $This.Error("[!] Unable to load ADDSDeployment: $($_.Exception.Message)")
+                Return
             }
 
-            If ($This.Test -eq 1)
+            $Splat = $This.Profile.Parameters()
+
+            $Splat["SafeModeAdministratorPassword"] = $This.Dsrm.Object.SecurePassword
+
+            If ($This.Profile.Command.Slot -ne 0 -and $This.Credential.Object)
             {
-                $This.Update(0,$This.Label("Testing -> Domain Controller Installation"))
-                $This.Module.Write($This.Console.Last().Status)
+                $Splat["Credential"] = $This.Credential.ToPsCredential()
+            }
+
+            $This.Execution.Output = $Splat
+
+            if ($This.Test)
+            {
+                $This.Write(0, "Testing [~] Domain Controller Installation")
                 
-                Switch ($This.Control.Slot)
+                Switch ($This.Profile.Command.Slot)
                 {
-                    {$_ -eq 0} 
-                    { 
-                        Test-ADDSForestInstallation @Splat
-                    }
-                    {$_ -in 1,2}
-                    { 
-                        Test-ADDSDomainInstallation @Splat
-                    }
-                    {$_ -eq 3}
-                    {
-                        Test-ADDSDomainControllerInstallation @Splat
-                    }
+                    {$_ -eq 0}   { Test-ADDSForestInstallation           @Splat }
+                    {$_ -in 1,2} { Test-ADDSDomainInstallation           @Splat }
+                    {$_ -eq 3}   { Test-ADDSDomainControllerInstallation @Splat }
+                }
+
+                Return
+            }
+            
+            $This.Write(0, "Executing [~] Domain Controller Installation")
+
+            $This.Phase = [FEDCPromoPhase]::Verify
+            $This.Save()
+            $This.RegisterScheduledTask()
+
+            Try
+            {
+                Switch ($This.Profile.Command.Slot)
+                {
+                    {$_ -eq   0} { Install-ADDSForest           @Splat -Confirm:$False -EA Stop }
+                    {$_ -in 1,2} { Install-ADDSDomain           @Splat -Confirm:$False -EA Stop }
+                    {$_ -eq   3} { Install-ADDSDomainController @Splat -Confirm:$False -EA Stop }
                 }
             }
-            If ($This.Test -eq 0)
+            Catch
             {
-                $This.Update(0,$This.Label("Executing -> Domain Controller Installation"))
-                $This.Module.Write($This.Console.Last().Status)
+                $This.Phase = [FEDCPromoPhase]::Promote
+                $This.Save()
 
-                Switch ($This.Control.Slot)
+                $This.Write(1, "Exception [!] Promotion failed: $($_.Exception.Message)")
+                Throw
+            }
+        }
+        [Bool] Verify()
+        {
+            $This.Write(0, "Verifying [~] Domain Controller Installation")
+
+            Try
+            {
+                $Computer = Get-CimInstance Win32_ComputerSystem -EA Stop
+
+                If ($Computer.DomainRole -notin 4,5)
                 {
-                    {$_ -eq   0}
+                    Throw "System is not a domain controller"
+                }
+
+                $Service = Get-Service NTDS -EA Stop
+
+                If ($Service.Status -ne "Running")
+                {
+                    Throw "Active Directory Domain Services is not running"
+                }
+
+                ForEach ($Name in "SYSVOL", "NETLOGON")
+                {
+                    $Share = Get-SmbShare -Name $Name -EA Stop
+
+                    If (!$Share)
                     {
-                        Install-ADDSForest @Splat -Confirm:$False
-                    }
-                    {$_ -in 1,2}
-                    {
-                        Install-ADDSDomain @Splat -Confirm:$False
-                    }
-                    {$_ -eq   3}
-                    { 
-                        Install-ADDSDomainController @Splat -Confirm:$False
+                        Throw "$Name share is unavailable"
                     }
                 }
+
+                Import-Module ActiveDirectory -EA Stop
+
+                $DC = Get-ADDomainController -Identity $This.MachineName() -EA Stop
+
+                If (!$DC)
+                {
+                    Throw "Local domain controller could not be found in Active Directory"
+                }
+
+                $This.Update(1, "Verified [+] Domain Controller -> $($DC.HostName)")
+
+                Return $True
+            }
+            Catch
+            {
+                $This.Write(1, "Failed [!] Domain Controller Verification: $($_.Exception.Message)")
+
+                Return $False
             }
         }
         Execute()
         {
-            Switch ($This.Feature.Output | ? Name -eq Dns | ? State)
+            $Ctrl = $This
+
+            If ($Ctrl.Xaml -and $Ctrl.Xaml.IO.IsVisible)
             {
-                $True { $This.Error("[!] Dns currently installed, it is highly recommended to remove it first") }
-            }
-            
-            ForEach ($Item in $This.Feature.Output | ? Name -ne Dns | ? Enable | ? Install)
-            {
-                $This.Update(1,"[~] Execution Feature: [$($Item.Name)]")
-                $This.Execution.Feature += $Item
+                $Ctrl.Xaml.IO.Close()
             }
 
-            Switch ($This.Execution.Feature.Count)
+            Switch -Regex ($Ctrl.Phase.ToString())
             {
-                0 { $This.Promote() } Default { $This.Features() }
-            }
-        }
-        SetInputObject([String]$InputPath)
-        {
-            # Allows the function to resume from a (necessary reboot/answer file)
-            $This.Update(0,"[~] Staging : InputObject")
-            $IO                  = $This.InputObjectController($InputPath)
-
-            # Slot
-            $This.Update(0,"[~] Slot    : [$($IO.Slot)]")
-            $This.SetProfile($IO.Slot)
-
-            # Profile
-            $This.Update(0,"[~] Profile")
-            ForEach ($Property in @($IO.Profile.PSObject.Properties))
-            {
-                $Item            = $This.Profile.Item | ? Name -eq $Property.Name
-
-                $Item.SetValue($Property.Value)
-
-                If ($Item.Slot -eq "Name")
+                Initial
                 {
-                    $This.Check($Item.Name)
-                }
-                Else
-                {
-                    $Item.Check  = 1
-                    $Item.Reason = "[+] Passed"
-                }
-            }
+                    $Ctrl.Phase = [FEDCPromoPhase]::Feature
 
-            # Dsrm
-            $This.Update(0,"[~] Dsrm")
-            ForEach ($Name in "SafeModeAdministratorPassword","Confirm")
-            {
-                $This.Get($Name).SetValue($IO.Dsrm.GetNetworkCredential().Password)
-            }
-
-            # Credential
-            $This.Update(0,"[~] Credential")
-            If ($IO.Credential)
-            {
-                $This.Credential = $IO.Credential
-                $Item            = $This.Xaml.Get("CredentialText")
-                $Item.Text       = $IO.Credential.Username
-            }
-
-            $This.CheckPassword()
-            $This.Total()
-        }
-        SetConnection()
-        {
-            <# [~!!!! Complete !!!!~]
-            $This.Update(0,"[~] Connection")
-            If ($This.Connection)
-            {
-                $This.Update(0,"[+] Connection")
-                Switch ($This.Control.Slot)
-                {
-                    1
+                    If (!$Ctrl.Test)
                     {
-                        $This.Get( "ParentDomainName").SetValue($This.Connection.Domain)
-                        $This.Get("DomainNetBIOSName").SetValue($This.Connection.NetBios)
+                        $Ctrl.Save()
                     }
-                    2
-                    {
-                        $This.Get("ParentDomainName" ).SetValue($This.Connection.Domain)
-                        $This.Get("DomainNetBIOSName").SetValue($This.Connection.NetBios)
-                    }
-                    3
-                    {
-                        $This.Get("DomainName"       ).SetValue($This.Connection.Domain)
-                        $This.Get("DomainNetBIOSName").SetValue($This.Connection.NetBios)
-                    }
+
+                    $Ctrl.Execute()
                 }
-
-                $Item = Switch ($This.Connection.Sitename.Count)
+                Feature
                 {
-                    0 { "-" } Default { $This.Connection.Sitename }
-                }
-
-                $This.Reset($This.Xaml.Get("SiteName"),$Item)
-
-                $Item = Switch ($This.Connection.ReplicationSourceDC.Count)
-                {
-                    0 { "<Any>" } Default { @($This.Connection.ReplicationDC;"<Any>") }
-                }
-
-                $This.Reset($This.Xaml.Get("ReplicationSourceDC"),$Item)
-            }
-
-            # Connection Objects [Credential, Sitename, and ReplicationDCs]
-            If ($This.Control.Slot -eq 0)
-            {
-                $This.Update(0,"[~] Credential")
-                $This.Xaml.IO.Credential.Text                       = ""
-                $This.Credential                                    = $Null
-            }
-
-            If ($This.Control.Slot -ne 0 -and $This.Connection)
-            {
-                $This.Update(0,"[~] Credential")
-                $This.Xaml.IO.Credential.Text                       = $This.Connection.Credential.Username
-                $This.Credential                                    = $This.Connection.Credential
-
-                
-
-                $This.Xaml.IO.Sitename.SelectedIndex                = 0
-                $This.Xaml.IO.ReplicationSourceDC.SelectedIndex     = 0
-            }
-            #>
-        }
-        Login()
-        {
-            <# [~!!!! Complete !!!!~]
-            $This.Update(0,"[~] Ad-Login")
-            $This.Connection         = $Null
-            $Dcs                     = $This.Network.NBT.Output
-                                     # $Ctrl.Network.Compartment.Output[0].Extension.Nbt.Output.Output | FT
-                                     # $This.Network.Nbt.Output | ? {$_.Output.Id -match "(1B|1C)" }
-                                     # $This.Network.Compartment
-            Switch ([UInt32]!!$Dcs)
-            {
-                0
-                {
-                    $Connect         = $This.Get("FEADLogin")
-                    $This.Connection = Switch ([UInt32]!!$Connect.Test.DistinguishedName)
+                    Switch ($This.Feature.Output | ? Name -eq Dns | ? State)
                     {
-                        0 
-                        { 
-                            $This.Update(-1,"[!] Ad-Login")
-                            $Null 
-                        }
-                        1 
+                        $True
                         {
-                            $This.Update(1,"[+] Ad-Login")
-                            $This.GetConnection($Connect) 
+                            $This.Error("[!] Dns currently installed, it is highly recommended to remove it first")
                         }
                     }
-                }
-                1
-                {
-                    $DC              = $This.Get("FDCFound")
+                    
+                    $This.Execution.Assign($This.Feature.Exfiltrate())
 
-                    $This.Reset($DC.IO.DomainControllers,$DCs)
-                    $DC.IO.DomainControllers.Add_SelectionChanged(
+                    If ($This.Execution.Feature.Count -eq 0 -or $This.Features())
                     {
-                        If ($DC.IO.DomainControllers.SelectedIndex -ne -1)
+                        If (!$This.Test)
                         {
-                            $DC.IO.Ok.IsEnabled = 1
+                            $This.Phase = [FEDCPromoPhase]::Promote
                         }
-                    })
-    
-                    $DC.IO.Ok.IsEnabled     = 0
-                    $DC.IO.Cancel.Add_Click(
+
+                        $This.Promote()
+                    }
+                }
+                Promote
+                {
+                    $Ctrl.Promote()
+                }
+                Verify
+                {
+                    If ($Ctrl.Verify())
                     {
-                        $DC.IO.DialogResult = 0
-                    })
-    
-                    $DC.IO.Ok.Add_Click(
-                    {
-                        $DC.IO.DialogResult = 1
-                    })
-    
-                    $DC.Invoke()
-    
-                    Switch ($DC.IO.DialogResult)
-                    {
-                        0
-                        {
-                            $This.Update(-1,"[!] Ad-Login [user cancelled/dialog failed)]")
-                        }
-                        1
-                        {
-                            $This.Update(-1,"[~] Ad-Login [testing supplied credentials]")
-                            $Connect = Get-FEADLogin -Target $DC.IO.DomainControllers.SelectedItem
-                            Switch ([UInt32]!!$Connect.Test.DistinguishedName)
-                            {
-                                0
-                                {
-                                    $This.Update(-1,"[!] Ad-Login [credential error]")
-                                    $This.Connection = $Null
-                                }
-                                1
-                                {
-                                    $This.Update(1,"[+] Ad-Login [credential good]")
-                                    $This.Connection = $This.GetConnection($Connect)
-                                    $This.Connection.AddReplicationDCs($DCs)
-                                }
-                            }
-                        }
+                        $Ctrl.UnregisterScheduledTask()
                     }
                 }
             }
-
-            $This.SetProfile($This.Control.Slot)
-            #>
         }
     }
-    
-    $Alt = 0
+
     Switch ([UInt32]!!$InputPath)
     {
         0 
         { 
             $Ctrl      = [FEDCPromoController]::New($Mode)
-            $Ctrl.Xaml.Invoke()
-            If ($Ctrl.Xaml.IO.DialogResult)
+
+            If (!$Ctrl.Xaml.IO.DialogResult)
             {
-                $Alt   = 1
+                $Ctrl.Write(1, "Exception [!] Either the user canceled, or the dialog failed")
             }
         }
         1
         {
-            $Ctrl      = [FEDCPromoController]::New([Switch]$True)
-            $Ctrl.Mode = $Mode
-            $Ctrl.Main()
-            $Ctrl.StageXaml()
-            $Ctrl.SetInputObject($InputPath)
-            $Ctrl.Xaml.IO.Show()
-            Start-Sleep 3
-            $Ctrl.Xaml.IO.Close()
-            $Alt       = 1
-        }
-    }
-
-    Switch ($Alt)
-    {
-        0
-        {
-            $Ctrl.Module.Write(1,"Either the user canceled, or the dialog failed")
-        }
-        1
-        {
-            $Ctrl.Complete()    
-            $Ctrl.Execute()
+            $Ctrl = [FEDCPromoController]::New($Mode, $InputPath)
         }
     }
 }
