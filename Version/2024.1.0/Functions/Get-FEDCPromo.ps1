@@ -6,7 +6,7 @@
 
  //==================================================================================================\\ 
 //  Module     : [FightingEntropy()][2024.1.0]                                                        \\
-\\  Date       : 2026-12-31 11:20:48                                                                  //
+\\  Date       : 2026-12-31 11:28:36                                                                  //
  \\==================================================================================================// 
 
     FileName   : Get-FEDCPromo.ps1
@@ -3767,7 +3767,7 @@ Function Get-FEDCPromo
 
                     If (!$Ctrl.Network)
                     {
-                        $Ctrl.Network = [NetworkControllerMaster]::New(7)   
+                        $Ctrl.Network = Get-FENetwork -Mode 7
                     }
 
                     $Ctrl.Network.Refresh()
@@ -3893,7 +3893,7 @@ Function Get-FEDCPromo
             {
                 Module     { Get-FEModule -Mode 1                 }
                 System     { Get-FESystem -Mode 0 -Level 2        }
-                Network    { [NetworkControllerMaster]::New(7)    }
+                Network    { Get-FENetwork -Mode 7                }
                 Feature    { [FeatureController]::New()           }
                 Xaml       { [XamlWindow][FEDCPromoXaml]::Content }
                 Profile    { [ProfileController]::New($This.Xaml) }
