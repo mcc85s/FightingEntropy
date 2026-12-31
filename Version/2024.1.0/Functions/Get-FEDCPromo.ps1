@@ -16,7 +16,7 @@
     Contact    : @mcc85s
     Primary    : @mcc85s
     Created    : 2023-04-05
-    Modified   : 2024-01-21
+    Modified   : 2026-12-31
     Demo       : N/A
     Version    : 0.0.0 - () - Finalized functional version 1
     TODO       : [~] Implement the multiple functions (FEDCPromo/FEDCFound/FEADLogin)
