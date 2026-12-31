@@ -6,7 +6,7 @@
 
  //==================================================================================================\\ 
 //  Module     : [FightingEntropy()][2024.1.0]                                                        \\
-\\  Date       : 2026-12-16 15:09:03                                                                  //
+\\  Date       : 2026-12-31 11:42:27                                                                  //
  \\==================================================================================================// 
 
     FileName   : Get-FENetwork.ps1
@@ -29,7 +29,7 @@
     Contact    : @mcc85s
     Primary    : @mcc85s
     Created    : 2023-04-05
-    Modified   : 2024-01-21
+    Modified   : 2026-12-31
     Demo       : N/A
     Version    : 0.0.0 - () - Finalized functional version 1
     TODO       : NBT scan remote addresses
@@ -164,6 +164,8 @@ Function Get-FENetwork
         [String]       $Domain
         [String]     $NVDomain
         [UInt32]         $Sync
+        [String[]]    $Servers
+        [Bool]      $Available = $False
         DNSSuffix()
         {
             $This.IsDomain     = $This.GetComputerSystem().PartOfDomain
@@ -180,6 +182,27 @@ Function Get-FENetwork
         [Object] GetComputerSystem()
         {
             Return Get-CimInstance Win32_ComputerSystem
+        }
+        CheckDns([String[]]$Servers,[String]$Domain)
+        {
+            $This.Servers   = $Servers
+            $This.Available = $False
+
+            If (!$Domain -or $Domain -eq "-")
+            {
+                return
+            }
+
+            ForEach ($Server in $This.Servers)
+            {
+                $Result = try { Resolve-DnsName -Name $Domain -Server $Server -DnsOnly -QuickTimeout -EA 0 } catch { $Null }
+
+                If ($Result)
+                {
+                    $This.Available = $True
+                    Return
+                }
+            }
         }
         SetDomain([String]$Domain)
         {
@@ -1062,13 +1085,23 @@ Function Get-FENetwork
         {
             $This.Index     = $Interface.InterfaceIndex
             $This.Alias     = $Interface.InterfaceAlias
-            $This.Type      = Switch -Regex ($Interface.AddressFamily.ToString()) 
-                              { 
-                                "IPv4" { 4 } 
-                                "IPv6" { 6 } 
-                              }
-            $This.Dhcp      = $Interface.Dhcp -eq "Enabled"
-            $This.Open      = $Interface.ConnectionState -eq "Connected"
+            
+            Switch ($Interface.AddressFamily.ToString())
+            {
+                {$_ -in "2", "IPv4"}
+                {
+                    $This.Type = 4
+                    $This.Dhcp = [UInt32]$Interface.Dhcp
+                    $This.Open = [UInt32]$Interface.ConnectionState
+                }
+                {$_ -in "23", "IPv6"}
+                {
+                    $This.Type = 6
+                    $This.Dhcp = [UInt32]($Interface.Dhcp -eq "Enabled")
+                    $This.Open = [UInt32]($Interface.ConnectionState -eq "Connected")
+                }
+            }
+
             $This.Property  = @( )
 
             ForEach ($Item in $Interface.PSObject.Properties)
@@ -1307,20 +1340,16 @@ Function Get-FENetwork
         [String]       $Hostname
         V4PingResponse([UInt32]$Index,[String]$Address,[Object]$Reply)
         {
-            $This.Index          = $Index
-            $This.Status         = $Reply.Result.Status -match "Success"
-            $This.IPAddress      = $Address
+            $This.Index     = $Index
+            $This.Status    = $Reply.Result.Status -match "Success"
+            $This.IPAddress = $Address
         }
-        GetHostname()
+        V4PingResponse([UInt32]$Index, [Object]$Result)
         {
-            $This.Hostname       = Try 
-            { 
-                [System.Net.Dns]::Resolve($This.IPAddress).Hostname 
-            } 
-            Catch 
-            { 
-                "<Unknown>" 
-            }
+            $This.Index     = $Index
+            $This.Status    = [UInt32]$Result.Status
+            $This.IPAddress = $Result.IPAddress
+            $This.Hostname  = $Result.Hostname
         }
         Domain([String]$Domain)
         {
@@ -1374,7 +1403,19 @@ Function Get-FENetwork
         }
         [String] GetDestinationPrefix([Object]$If)
         {
-            Return $If.Route | ? DestinationPrefix -match "/$($This.Prefix)" | % DestinationPrefix
+            $Address  = [System.Net.IPAddress]::Parse($This.IpAddress).GetAddressBytes()
+            $xPrefix  = [Int32]$This.Prefix
+            $Mask     = [Byte[]]::New(4)
+            $xNetwork = [Byte[]]::New(4)
+
+            For ($X = 0; $X -lt 4; $X++)
+            {
+                $Bits         = [Math]::Min(8, [Math]::Max(0, $xPrefix - ($X * 8)))
+                $Mask[$X]     = [Byte](256 - [Math]::Pow(2, 8 - $Bits))
+                $xNetwork[$X] = $Address[$X] -band $Mask[$X]
+            }
+
+            Return "{0}/{1}" -f ([System.Net.IPAddress]::New($xNetwork)).ToString(), $xPrefix
         }
         [String] ToString()
         {
@@ -1405,6 +1446,40 @@ Function Get-FENetwork
         [String] ToString()
         {
             Return ("{0}/{1}" -f $This.IPAddress, $This.Prefix)
+        }
+    }
+
+    # // ==================================
+    # // | Puts hosts into logical object |
+    # // ==================================
+
+    Class HostEntry
+    {
+        [UInt32]     $Index
+        [String] $IpAddress
+        [String]   $DnsName
+        [String]   $NetBios
+        HostEntry([UInt32]$Index)
+        {
+            $This.Index = $Index
+        }
+        HostEntry([UInt32]$Index,[String]$IpAddress,[String]$DnsName,[String]$NetBios)
+        {
+            $This.Index     = $Index
+            $This.IpAddress = $IpAddress
+            $This.DnsName   = $DnsName
+            $This.NetBios   = $NetBios
+        }
+        [String] ToString()
+        {
+            If (!$This.IpAddress -and !$This.DnsName)
+            {
+                return "<Any>"
+            }
+            else
+            {
+                Return @($This.IpAddress;$This.DnsName)[!$This.DnsName]
+            }
         }
     }
 
@@ -1749,7 +1824,7 @@ Function Get-FENetwork
         NetworkControllerCompartmentV4Extension()
         {
             $This.Arp  = @( )
-            $This.Nbt  = @( )
+            $This.Nbt  = [NetworkControllerNbtStatList]::New("Nbt")
             $This.Ping = @( )
             $This.Host = @( )
         }
@@ -1758,6 +1833,34 @@ Function Get-FENetwork
             $This.Host += $This.NetworkControllerCompartmentV4NbtHost($This.Host.Count,
                                                                       $If,
                                                                       $Node)
+        }
+        ResolveHostnames()
+        {
+            $Tasks = @( )
+
+            ForEach ($Item in $This.Ping)
+            {
+                $Item.Hostname = "<Unknown>"
+
+                $Task = [System.Net.Dns]::GetHostEntryAsync($Item.IpAddress)
+                
+                $Tasks += [PSCustomObject]@{ Host = $Item; Task = $Task }
+            }
+
+            If ($Tasks.Count -gt 0)
+            {
+                $Pending = [System.Threading.Tasks.Task[]]@( $Tasks | % { $_.Task })
+
+                [void][System.Threading.Tasks.Task]::WaitAll($Pending, 2000)
+            }
+
+            ForEach ($Entry in $Tasks)
+            {
+                if ($Entry.Task.IsCompletedSuccessfully)
+                {
+                    $Entry.Host.Hostname = $Entry.Task.Result.HostName
+                }
+            }
         }
         [Object] NetworkControllerCompartmentV4NbtHost([UInt32]$Index,[Object]$If,[Object]$Node)
         {
@@ -1831,6 +1934,9 @@ Function Get-FENetwork
         [Object]          $Route
         [Object]      $Extension
         [Object]       $Property
+        [Bool]           $HasDcs
+        [Bool]     $DnsAvailable
+        [Object]        $Loadout
         NetworkControllerCompartment([Object]$Control)
         {
             $This.Index          = $Control.Index
@@ -1851,13 +1957,15 @@ Function Get-FENetwork
             
             $This.Property       = @( )
 
-            ForEach ($Item in "Adapter","Config","Interface","IP")
+            ForEach ($Item in "Adapter", "Config", "Interface", "IP")
             {
                 ForEach ($Property in $Control.$Item.Property | ? Name -notmatch Cim)
                 {
                     $This.AddCompartmentProperty($Item,$Property)
                 }
             }
+
+            $This.Loadout = $This.GetLoadout()
         }
         [Object] NetworkControllerCompartmentControl([Object]$Interface,[Object]$Ip)
         {
@@ -1876,6 +1984,60 @@ Function Get-FENetwork
             $This.Property += [NetworkControllerCompartmentProperty]::New($This.Property.Count,
                                                                           $Source,
                                                                           $Property)
+        }
+        [Object[]] GetProperty([string]$Source, [string]$Name)
+        {
+            return $This.Property | ? Source -eq $Source | ? Name -eq $Name
+        }
+        [Object] GetLoadout()
+        {
+            $xAddress   = $This.GetProperty("IP", "IPAddress").Value
+            $xPrefix    = $This.GetProperty("IP", "PrefixLength").Value
+            $Object     = [PSCustomObject]@{ 
+
+                Address = $xAddress
+                Prefix  = $xPrefix
+                Network = @("";"$xAddress/$xPrefix")[!!$xAddress]
+                Gateway = $This.GetProperty("Config", "DefaultIPGateway").Value
+                Dns     = $This.GetProperty("Config", "DNSServerSearchOrder").Value -join ", "
+                Dhcp    = $This.GetProperty("Config", "DHCPEnabled").Value
+            }
+
+            Return $Object
+        }
+        [Object[]] FindRemoteDcs()
+        {
+            Return $This.Extension.Nbt.Output | ? Type -eq Remote | ? { $_.Output.Id -match '<1(B|C)>' }
+        }
+        [Object] GetNetBios([string]$IpAddress)
+        {
+            Return $This.Extension.Host | ? IpAddress -eq $IpAddress | ? Id -eq "<00>" | ? Type -eq "GROUP" | ? Service -eq "Domain Name"
+        }
+        [String] GetHostName([string]$IpAddress)
+        {
+            $Name = $Null
+            if ($This.DnsAvailable)
+            {
+                $name = @(Try { [System.Net.Dns]::GetHostEntry($IpAddress).HostName } Catch { $Null })
+            }
+
+            Return $Name
+        }
+        [Object[]] GetRemoteDcs()
+        {
+            $List = $This.FindRemoteDcs()
+
+            $Dcs = @( )
+
+            ForEach ($Item in $List)
+            {
+                $HostName  = $This.GetHostName($Item.Node)
+                $NetBios   = $This.GetNetBios($Item.Node).Name
+
+                $Dcs      += [HostEntry]::New($Dcs.Count, $Item.Node, $HostName, $NetBios)
+            }
+
+            return $Dcs
         }
         [String] ToString()
         {
@@ -2005,6 +2167,7 @@ Function Get-FENetwork
         [Object]         $Arp
         [Object]         $Nbt
         [Object]     $NetStat
+        [Object]         $Dns
         [Object]     $Adapter
         [Object]      $Config
         [Object]       $Route
@@ -2035,6 +2198,7 @@ Function Get-FENetwork
                 $This.NetStat = $This.NetStatList()
             }
 
+            $This.Dns         = $This.DnsSuffix()
             $This.Adapter     = $This.NetworkAdapterList()
             $This.Config      = $This.NetworkAdapterConfigList()
             $This.Route       = $This.NetworkRouteList()
@@ -2078,6 +2242,10 @@ Function Get-FENetwork
         [Object] NetStatList()
         {
             Return [NetStatList]::New()
+        }
+        [Object] DnsSuffix()
+        {
+            Return [DnsSuffix]::New()
         }
         [Object] NetworkAdapterList()
         {
@@ -2196,107 +2364,183 @@ Function Get-FENetwork
         }
         [Object] V4PingResponse([UInt32]$Index,[Object]$Ip,[Object]$Ping)
         {
-            Return [V4PingResponse]::New($Index,$Ip,$Ping)
+            Return [V4PingResponse]::New($Index, $Ip, $Ping)
+        }
+        [Object] V4PingResponse([UInt32]$Index,[Object]$Result)
+        {
+            return [V4PingResponse]::New($Index, $Result)
         }
         V4PingSweep([UInt32]$Index)
         {
             $Item = $This.Get($Index)
 
-            If (!$Item)
+            If (!$Item -or $Item.Type -ne 4)
             {
-                Throw "Not a valid compartment index"
+                Throw "Invalid compartment index or protocol"
             }
 
-            ElseIf ($Item.Type -ne 4)
+            $Bytes    = [System.Net.IPAddress]::Parse($Item.IpAddress).GetAddressBytes()
+
+            [Array]::Reverse($Bytes)
+
+            $Address  = [UInt64][BitConverter]::ToUInt32($Bytes, 0)
+            $Prefix   = [Int32]$Item.Prefix
+
+            if ($Prefix -gt 32)
             {
-                Throw "Not a valid IPv4 compartment"
+                Throw "Invalid IPv4 prefix"
             }
 
-            # Scratch variables/hashtables
-            $Time                = $This.Time()
-            $Item.Extension.Ping = @( )
-            $X                   = @{ }
-            $H                   = @{ }
-            $P                   = @{ }
-            $R                   = @{ }
-            $Output              = @( )
-    
-            # Expand notation
-            ForEach ($Object in $Item.Network.Range -Split "\/")
+            $Mask      = @(([UInt64]0xFFFFFFFFL -shl (32 - $Prefix)) -band 0xFFFFFFFFL;[UInt64]0)[$Prefix -eq 0]
+            $Network   = $Address -band $Mask
+            $Broadcast = $Network -bor (0xFFFFFFFFL -bxor $Mask)
+            $Start     = $Network
+            $End       = $Broadcast
+
+            If ($Prefix -le 30)
             {
-                $X.Add($X.Count,($Object | Invoke-Expression))
+                $Start ++
+                $End --
             }
-    
-            # Populate total possible hosts from notation
-            ForEach ($0 in $X[0])
+
+            $Count     = $End - $Start + 1
+            $Time      = $This.Time()
+
+            Write-Host "[$Time] Scanning [~] ($Count) hosts"
+
+            $Scan      = $This.V4PingRunspace([UInt64]$Start,[UInt64]$End,[UInt32]100,[UInt32]128, $True)
+
+            Try
             {
-                ForEach ($1 in $X[1])
+                While (!$Scan.Handle.IsCompleted)
                 {
-                    ForEach ($2 in $X[2])
+                    Start-Sleep -Milliseconds 100
+                }
+
+                $Results = $Scan.PowerShell.EndInvoke($Scan.Handle)
+                $Output  = @( )
+
+                For ($X = 0; $X -lt $Results.Count; $X++)
+                {
+                    $Output += $This.V4PingResponse($X, $Results[$X])
+                }
+
+                $Item.Extension.Ping = @($Output)
+            }
+            Finally
+            {
+                $Scan.PowerShell.Dispose()
+            }
+        }
+        [Object] V4PingRunspace([UInt64]$Start, [UInt64]$End, [UInt32]$Timeout, [UInt32]$BatchSize, [Bool]$Resolve)
+        {
+            if ($Start -gt $End -or $End -gt [UInt32]::MaxValue -or $Timeout -eq 0 -or $BatchSize -eq 0)
+            {
+                Throw "Invalid IPv4 scan range, timeout, or batch size"
+            }
+
+            $PS = [PowerShell]::Create()
+
+            $Script = {
+                Param([UInt64]$Start, [UInt64]$End, [UInt32]$Timeout, [UInt32]$BatchSize, [Bool]$Resolve)
+
+                $Tasks = [System.Collections.Generic.List[Object]]::New()
+
+                For ($X = $Start; $X -le $End;)
+                {
+                    $Tasks.Clear()
+
+                    # // Dispatch batch
+                    For ($I = 0; $I -lt $BatchSize -and $X -le $End; $I++)
                     {
-                        ForEach ($3 in $X[3])
+                        $Bytes = [BitConverter]::GetBytes([UInt32]$X)
+
+                        If ([BitConverter]::IsLittleEndian)
                         {
-                            $H.Add($H.Count,"$0.$1.$2.$3")
+                            [Array]::Reverse($Bytes)
+                        }
+
+                        $Address = [System.Net.IPAddress]::New($Bytes).ToString()
+                        $Ping    = [System.Net.NetworkInformation.Ping]::New()
+
+                        try
+                        {
+                            $Task = $Ping.SendPingAsync($Address, [Int32]$Timeout)
+                            $Tasks.Add([PSCustomObject]@{
+                                IPAddress = $Address
+                                Ping      = $Ping
+                                Task      = $Task
+                            })    
+                        }
+                        Catch
+                        {
+                            $Ping.Dispose()   
+                        }
+
+                        $X ++
+                    }
+
+                    # // Collect batch
+                    ForEach ($Item in $Tasks)
+                    {
+                        Try
+                        {
+                            $Reply = $Item.Task.GetAwaiter().GetResult()
+
+                            if ($Reply.Status -eq [System.Net.NetworkInformation.IPStatus]::Success)
+                            {
+                                $Hostname = "<Unknown>"
+
+                                If ($Resolve)
+                                {
+                                    try
+                                    {
+                                        $Hostname = [System.Net.Dns]::GetHostEntry($Item.IpAddress).Hostname
+                                    }
+                                    catch { }
+                                }
+
+                                [PSCustomObject]@{
+                                    IPAddress = $Item.IPAddress
+                                    Hostname  = $Hostname
+                                    Status    = $True
+                                }
+                            }
+                        }
+                        Catch
+                        {
+
+                        }
+                        Finally
+                        {
+                            $Item.Ping.Dispose()
                         }
                     }
                 }
             }
 
-            # Process based on the host count
-            Switch ($H.Count)
+            [Void]$PS.AddScript($Script.ToString())
+
+            [Void]$PS.AddArgument($Start)
+            [Void]$PS.AddArgument($End)
+            [Void]$PS.AddArgument($Timeout)
+            [Void]$PS.AddArgument($BatchSize)
+            [Void]$PS.AddArgument($Resolve)
+
+            Try
             {
-                0
-                {
-                    Throw "No addresses detected"
-                }
-                1
-                {
-                    # Send ping async
-                    Write-Host "[$Time] Scanning [~] (1) Host" 
-                    $P.Add(0,$This.V4Ping($H[0]))
-        
-                    # Await response
-                    Write-Host "[$Time] Sent [~] Awaiting Response"
-                    $R.Add(0,$This.V4PingResponse(0,$H[0],$P[0]))
-        
-                    # Prepare output
-                    $Output = $R[0] | ? Status
-                }
-                Default
-                {
-                    # Send ping async
-                    Write-Host ("[$Time] Scanning [~] ({0}) Hosts" -f $H.Count)
-                    ForEach ($I in 0..($H.Count-1))
-                    { 
-                        $P.Add($P.Count,$This.V4Ping($H[$I]))
-                    }
-        
-                    # Await response
-                    Write-Host "[$Time] Sent [~] Awaiting Response"
-                    ForEach ($I in 0..($P.Count-1)) 
-                    {
-                        $R.Add($I,$This.V4PingResponse($I,$H[$I],$P[$I]))
-                    }
-        
-                    # Prepare output
-                    $Output = $R[0..($R.Count-1)] | ? Status
-                }
+                $Handle = $PS.BeginInvoke()
+            }
+            Catch
+            {
+                $PS.Dispose()
+                Throw
             }
 
-            # Show process
-            Write-Host "[$Time] Scanned [+] ($($Output.Count)) Host(s) reponded"
-    
-            # Regardless of output count
-            Write-Host "[$Time] Resolving [~] Hostnames"
-            ForEach ($Object in $Output)
-            {
-                $Object.GetHostname()
+            Return [PSCustomObject]@{
+                PowerShell = $PS
+                Handle     = $Handle
             }
-    
-            Write-Host "[$Time] Resolved [+] Hostnames"
-    
-            # Assign the output to the IPV4 network extension property "Ping"
-            $Item.Extension.Ping = $Output
         }
         NbtScan([UInt32]$Index)
         {
@@ -2335,19 +2579,12 @@ Function Get-FENetwork
             {
                 $Item.Extension.Host[$X].Index = $X
             }
-        }
-        NbtScan()
-        {
-            ForEach ($Item in $This.Compartment.Output)
-            {
-                $This.NbtScan($Item.Index)
-            }
-        }
-        [Object[]] LocateDomainControllers()
-        {
-            $This.NbtScan()
 
-            Return $This.Compartment.Output.Extension.Nbt.Output | ? Type -eq Remote | ? { $_.Output.Id -match '<1(B|C)>' }
+            $Item.HasDcs = @($Item.FindRemoteDcs()).Count -gt 0
+        }
+        [Object[]] LocateDcCompartments()
+        {
+            Return $This.Compartment.Output | ? HasDcs
         }
         [Object[]] RefreshTemplate()
         {
@@ -2418,7 +2655,7 @@ Function Get-FENetwork
                     }
                 }
 
-                If ($This.Mode.Selected.Index -in 1,3,5,7)
+                If ($This.Mode.Selected.Index -in 2,3,5,7)
                 {
                     ForEach ($Item in $This.Arp.Output | ? Index -eq $Index)
                     {
@@ -2472,6 +2709,10 @@ Function Get-FENetwork
         {
             $Template = $This.RefreshTemplate()
 
+            $Servers = $This.Config.Output.Property | ? Name -eq DNSServerSearchOrder | % Value | Select-Object -Unique
+
+            $This.Dns.CheckDns($Servers, $This.Dns.Domain)
+
             $This.Compartment.Clear()
     
             $C = $Template.Output.Count
@@ -2501,9 +2742,11 @@ Function Get-FENetwork
                     {
                         ForEach ($IP in $Object.IP.Output | ? Type -eq $Type)
                         {
-                            $Control          = $This.NetworkControllerCompartmentControl($Object,$Type,$Interface,$IP)
-                            $Item             = $This.NetworkControllerCompartment($Control)
+                            $Control           = $This.NetworkControllerCompartmentControl($Object, $Type, $Interface, $IP)
+                            $Item              = $This.NetworkControllerCompartment($Control)
+                            $Item.DnsAvailable = $This.Dns.Available
                             $Item.Route       = $Object.Route.Output | ? Type -eq $Type
+
                             If ($Type -eq 4)
                             {
                                 $Item.Network = $This.V4Network($Item)
@@ -2513,17 +2756,26 @@ Function Get-FENetwork
                                     $Item.Extension.Arp = $Object.Arp
                                 }
 
-                                If ($Object.Nbt.Count -gt 0)
+                                ForEach ($Nbt in $Object.Nbt.Output)
                                 {
-                                    $Item.Extension.Nbt = $Object.Nbt
+                                    $Item.Extension.Nbt.Add($Nbt)
                                 }
                             }
+                            
                             If ($Type -eq 6)
                             {
                                 $Item.Network = $This.V6Network($Item)
                             }
             
                             $This.Compartment.Add($Item)
+
+                            Write-Host ("Added compartment: Index={0}, Type={1}, IP={2}, Count={3}" -f $Item.Index, $Item.Type, $Item.IpAddress, $This.Compartment.Count)
+
+                            If ($This.Mode.Selected.Index -eq 7 -and $Type -eq 4)
+                            {
+                                $This.NbtScan($Item.Index)
+                                $Item.HasDcs = @($Item.FindRemoteDcs()).Count -gt 0
+                            }
                         }
                     }
                 }
@@ -2649,9 +2901,84 @@ Function Get-FENetwork
                 }
             })
         }
+        [Object[]] GetDcCompartments()
+        {
+            Return $This.Compartment.Output | ? HasDcs
+        }
+        [Object] ResolveHost([String]$Address)
+        {
+            $HostItem = [HostEntry]::New(0)
+
+            If ([String]::IsNullOrWhiteSpace($Address))
+            {
+                Return $HostItem
+            }
+
+            $Address = $Address.Trim()
+            $xIp     = [System.Net.IPAddress]$Null
+
+            If ([System.Net.IPAddress]::TryParse($Address, [Ref]$xIp))
+            {
+                $HostItem.IpAddress = $xIp.ToString()
+            }
+            Else
+            {
+                $HostItem.DnsName   = $Address
+            }
+
+            If (!$This.Dns.Available)
+            {
+                Return $HostItem
+            }
+
+            Try
+            {
+                $Task = [System.Net.Dns]::GetHostEntryAsync($Address)
+
+                If ($Task.Wait(2000))
+                {
+                    $Entry = $Task.Result
+
+                    If ($xIp)
+                    {
+                        $HostItem.DnsName = $Entry.HostName
+                    }
+                    Else
+                    {
+                        $IPv4 = $Entry.AddressList | ? AddressFamily -EQ InterNetwork | Select-Object -First 1
+
+                        If ($IPv4)
+                        {
+                            $HostItem.IpAddress = $IPv4.ToString()
+                        }
+                    }
+                }
+            }
+            Catch
+            {
+                # Preserve the original address.
+            }
+
+            Return $HostItem
+        }
+        [Object[]] GetDomainControllers()
+        {
+            $Out = @()
+
+            ForEach ($Compartment in $This.GetDcCompartments())
+            {
+                ForEach ($Item in $Compartment.GetRemoteDcs())
+                {
+                    $Item.Index = $Out.Count
+                    $Out += $Item
+                }
+            }
+
+            Return $Out
+        }
         [Object] Get([UInt32]$Index)
         {
-            If ($Index -gt $This.Compartment.Count)
+            If ($Index -ge $This.Compartment.Count)
             {
                 Throw "Invalid compartment index"
             }
@@ -2663,8 +2990,6 @@ Function Get-FENetwork
             Return "<FENetwork.NetworkControllerMaster>"
         }
     }
-    
-    $Ctrl = [NetworkControllerMaster]::New($Mode)
-    $Ctrl.Refresh()
-    $Ctrl
+
+    [NetworkControllerMaster]::New($Mode)
 }
